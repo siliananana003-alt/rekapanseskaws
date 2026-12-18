@@ -23,8 +23,9 @@
 <script defer src="trend12.js?v=2"></script>
 <script defer src="customers.js?v=2"></script>
 <script defer src="txdate.js?v=2"></script>
+<script defer src="tablecute.js?v=2"></script>
 <link rel="stylesheet" href="style.css?v=2">
-<link rel="stylesheet" href="extras.css?v=3">
+<link rel="stylesheet" href="extras.css?v=6">
 
 </head>
 <body>
@@ -175,7 +176,7 @@
             <input class="search" id="search" placeholder="🔎 Cari data..." oninput="scheduleRenderTx()" style="max-width:180px">
           </div>
         </div>
-      <div class="tablewrap"><table><thead><tr><th data-sort="date" tabindex="0">Tanggal</th><th data-sort="customer" tabindex="0">Pelanggan</th><th data-sort="product" tabindex="0">Produk</th><th>Paket</th><th data-sort="price" tabindex="0">Jual</th><th>Modal</th><th data-sort="profit" tabindex="0">Profit</th><th data-sort="expire" tabindex="0">Expired</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="txTable"></tbody></table></div></div>
+      <div class="tablewrap"><table class="lx-tx-table"><thead><tr><th data-sort="date" tabindex="0">Tanggal</th><th data-sort="customer" tabindex="0">Pelanggan</th><th data-sort="product" tabindex="0">Produk</th><th>Paket</th><th data-sort="price" tabindex="0">Jual</th><th>Modal</th><th data-sort="profit" tabindex="0">Profit</th><th data-sort="expire" tabindex="0">Expired</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="txTable"></tbody></table></div></div>
     </section>
 
     <section id="pelanggan" class="page">
