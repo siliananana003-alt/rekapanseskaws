@@ -220,3 +220,340 @@
     animation: none;
   }
 }
+
+/* ==========================================================================
+   TAHAP 1 — TABEL PELANGGAN & TRANSAKSI (CSS saja)
+   Berlaku di layar >600px. Di HP tabel tetap tampil sebagai kartu bawaan
+   (kartu HP dipercantik di Tahap 3). Warna selalu dari variabel tema.
+   ========================================================================== */
+
+@keyframes lx-av-wiggle {
+  0%, 100% { transform: translateY(-50%) rotate(0); }
+  30% { transform: translateY(-50%) rotate(-9deg); }
+  65% { transform: translateY(-50%) rotate(7deg); }
+}
+
+@media (min-width: 601px) {
+
+  /* 1. Baris jadi kartu mungil */
+  .tablewrap .customer-table,
+  .tablewrap .lx-tx-table {
+    border-collapse: separate;
+    border-spacing: 0 9px;
+  }
+  .tablewrap .customer-table tbody tr:nth-child(n),
+  .tablewrap .lx-tx-table tbody tr:nth-child(n),
+  .tablewrap .customer-table tbody tr:nth-child(n):hover,
+  .tablewrap .lx-tx-table tbody tr:nth-child(n):hover {
+    background: transparent;            /* matikan zebra bawaan, kartu yang jadi latar */
+  }
+  .tablewrap .customer-table tbody td:not([colspan]),
+  .tablewrap .lx-tx-table tbody td:not([colspan]) {
+    position: relative;
+    padding: 13px 12px;
+    border-top: 1.5px solid var(--p3);
+    border-bottom: 1.5px solid var(--p3);
+    background: color-mix(in srgb, var(--p2) 55%, var(--panel));
+    box-shadow: 0 3px 0 var(--p3);
+    transition: transform .18s var(--bounce, ease), background-color .18s ease;
+  }
+  .tablewrap .customer-table tbody td:not([colspan]):first-child,
+  .tablewrap .lx-tx-table tbody td:not([colspan]):first-child {
+    border-left: 5px solid var(--p3);
+    border-radius: 18px 0 0 18px;
+  }
+  .tablewrap .customer-table tbody td:not([colspan]):last-child,
+  .tablewrap .lx-tx-table tbody td:not([colspan]):last-child {
+    border-right: 1.5px solid var(--p3);
+    border-radius: 0 18px 18px 0;
+  }
+  .tablewrap .customer-table tbody td[colspan],
+  .tablewrap .lx-tx-table tbody td[colspan] {
+    border: 0;
+    background: none;
+  }
+
+  /* 2. Header berbentuk pil pastel */
+  .tablewrap .customer-table thead th,
+  .tablewrap .lx-tx-table thead th {
+    padding: 10px 12px;
+    border-bottom: 0;
+    background: var(--p3);
+    color: var(--pd, var(--p));
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .tablewrap .customer-table thead th:first-child,
+  .tablewrap .lx-tx-table thead th:first-child { border-radius: 999px 0 0 999px; padding-left: 18px; }
+  .tablewrap .customer-table thead th:last-child,
+  .tablewrap .lx-tx-table thead th:last-child { border-radius: 0 999px 999px 0; }
+
+  /* 12. Hover: kartu naik sedikit seperti stiker */
+  @media (hover: hover) {
+    .tablewrap .customer-table tbody tr:hover td:not([colspan]),
+    .tablewrap .lx-tx-table tbody tr:hover td:not([colspan]) {
+      background: var(--p2);
+      transform: translateY(-2px);
+    }
+    .tablewrap .customer-table tbody tr:hover td:first-child::before,
+    .tablewrap .lx-tx-table tbody tr:hover td:nth-child(2)::before {
+      animation: lx-av-wiggle .5s ease;
+    }
+  }
+
+  /* 3. Avatar emoji bergilir di kolom nama pelanggan */
+  .tablewrap .customer-table tbody tr:nth-child(6n+1),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+1) { --lx-av: "🐰"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n+2),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+2) { --lx-av: "🐱"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n+3),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+3) { --lx-av: "🐻"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n+4),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+4) { --lx-av: "🦊"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n+5),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+5) { --lx-av: "🐼"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n) { --lx-av: "🐥"; }
+
+  .tablewrap .customer-table tbody td:not([colspan]):first-child,
+  .tablewrap .lx-tx-table tbody td:not([colspan]):nth-child(2) {
+    min-width: 190px;
+    padding-left: 58px;
+  }
+  .tablewrap .customer-table tbody td:not([colspan]):first-child::before,
+  .tablewrap .lx-tx-table tbody td:not([colspan]):nth-child(2)::before {
+    content: var(--lx-av, "🐰");
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1.5px solid var(--p3);
+    border-radius: 50%;
+    background: var(--panel);
+    box-shadow: 0 2px 0 var(--p3);
+    font-size: 18px;
+  }
+
+  /* 4. Nomor WhatsApp pelanggan: gaya chip (monospace + ikon 💬) */
+  .tablewrap .customer-table tbody td:nth-child(2):not([colspan]) {
+    font: 700 12.5px/1.9 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink);
+  }
+  .tablewrap .customer-table tbody td:nth-child(2):not([colspan])::before {
+    content: "💬 ";
+    font-family: inherit;
+  }
+  .tablewrap .customer-table tbody td:nth-child(2) .badge { font-family: var(--fh, inherit); }
+  .tablewrap .customer-table tbody td:nth-child(3) b {
+    display: inline-block;
+    min-width: 28px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--p3);
+    color: var(--pd, var(--p));
+    text-align: center;
+  }
+
+  /* 5. Transaksi: strip warna status di sisi kiri baris + badge beremoji */
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bactive) td:first-child  { border-left-color: var(--green); }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bsoon) td:first-child    { border-left-color: var(--yellow); }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bexpired) td:first-child { border-left-color: color-mix(in srgb, var(--muted) 55%, var(--p3)); }
+
+  .tablewrap .lx-tx-table .badge.bactive,
+  .tablewrap .lx-tx-table .badge.bsoon,
+  .tablewrap .lx-tx-table .badge.bexpired {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border: 1.5px solid var(--p3);
+    font-weight: 800;
+  }
+  .tablewrap .lx-tx-table .badge.bactive::before,
+  .tablewrap .lx-tx-table .badge.bsoon::before,
+  .tablewrap .lx-tx-table .badge.bexpired::before {
+    width: auto;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 12px;
+    vertical-align: baseline;
+  }
+  .tablewrap .lx-tx-table .badge.bactive  { color: var(--pd, var(--ink)); background: var(--p2); }
+  .tablewrap .lx-tx-table .badge.bactive::before  { content: "🌷"; }
+  .tablewrap .lx-tx-table .badge.bsoon    { color: var(--ink); background: color-mix(in srgb, var(--yellow) 16%, var(--panel)); border: 1.5px dashed var(--yellow); }
+  .tablewrap .lx-tx-table .badge.bsoon::before    { content: "⏰"; }
+  .tablewrap .lx-tx-table .badge.bexpired { color: var(--muted); background: color-mix(in srgb, var(--muted) 10%, var(--panel)); border-color: color-mix(in srgb, var(--muted) 30%, var(--p3)); }
+  .tablewrap .lx-tx-table .badge.bexpired::before { content: "💤"; }
+
+  /* 6. Harga: profit menonjol, modal diredupkan */
+  .tablewrap .lx-tx-table tbody td:nth-child(6) { color: var(--muted); font-size: 13px; }
+  .tablewrap .lx-tx-table tbody td:nth-child(5) { font-weight: 800; }
+  .tablewrap .lx-tx-table tbody td.green {
+    font-weight: 900;
+    color: var(--green);
+  }
+  .tablewrap .lx-tx-table tbody td.green::after {
+    content: " ✦";
+    font-size: 11px;
+    opacity: .75;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tablewrap .customer-table tbody td,
+  .tablewrap .lx-tx-table tbody td { transition: none; }
+  .tablewrap .customer-table tbody td::before,
+  .tablewrap .lx-tx-table tbody td::before { animation: none !important; }
+}
+
+
+/* ==========================================================================
+   TAHAP 2 — pelengkap tablecute.js (pil profit, tier, tombol ikon, sisa hari)
+   ========================================================================== */
+
+/* Profit: pil hijau lembut (✦ pindah ke dalam pil) */
+.tablewrap .lx-tx-table tbody td.green.lx-has-pill::after { content: none; }
+.lx-profit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border: 1.5px solid color-mix(in srgb, var(--green) 35%, var(--p3));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 14%, var(--panel));
+  color: var(--green);
+  font-weight: 900;
+}
+.lx-profit.lx-neg {
+  border-color: color-mix(in srgb, var(--red) 35%, var(--p3));
+  background: color-mix(in srgb, var(--red) 10%, var(--panel));
+  color: color-mix(in srgb, var(--red) 72%, black);
+}
+
+/* Sisa hari di bawah tanggal expired */
+.lx-exp { display: inline-block; }
+.lx-left { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.lx-left.is-soon { color: color-mix(in srgb, var(--yellow) 70%, var(--ink)); }
+.lx-left.is-late { color: color-mix(in srgb, var(--red) 72%, black); }
+
+/* Lencana tier pelanggan (menggantikan mahkota bawaan di tabel ini) */
+.customer-table .customer-name > span[title="Langganan (VIP)"] { display: none; }
+.lx-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border: 1.5px solid var(--p3);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.lx-tier-1 { background: var(--p2); color: var(--muted); }
+.lx-tier-2 { background: var(--p3); color: var(--pd, var(--p)); }
+.lx-tier-3 {
+  border-color: var(--yellow);
+  background: linear-gradient(135deg, var(--p3), color-mix(in srgb, var(--yellow) 28%, var(--p2)));
+  color: var(--ink);
+}
+
+/* Tombol aksi: ikon bulat di desktop, ikon + label di HP */
+.btn.light.lx-ibtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn.light.lx-ibtn-del { color: color-mix(in srgb, var(--red) 72%, black); }
+
+@media (min-width: 601px) {
+  .btn.light.lx-ibtn {
+    width: 34px;
+    height: 34px;
+    margin: 3px 5px 3px 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+  .lx-ibtn .lx-ilabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .lx-ibtn-del { opacity: .5; transition: opacity .18s ease; }
+  tr:hover .lx-ibtn-del,
+  .lx-ibtn-del:focus-visible { opacity: 1; }
+}
+@media (hover: none) {
+  .lx-ibtn-del { opacity: 1 !important; }
+}
+
+
+/* ==========================================================================
+   TAHAP 2b — ikon khas LiXi menggantikan emoji (dipasang oleh tablecute.js)
+   ========================================================================== */
+
+/* Avatar hewan: elemen .lx-av dari JS menggantikan emoji ::before dari Tahap 1 */
+.lx-av { display: none; }
+.lx-av .ic { width: 27px; height: 27px; display: block; }
+@media (min-width: 601px) {
+  .tablewrap .customer-table tbody td.lx-has-av:not([colspan]):first-child::before,
+  .tablewrap .lx-tx-table tbody td.lx-has-av:not([colspan]):nth-child(2)::before { content: none; display: none; }
+  .lx-av {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1.5px solid var(--p3);
+    border-radius: 50%;
+    background: var(--panel);
+    box-shadow: 0 2px 0 var(--p3);
+  }
+  @media (hover: hover) {
+    .tablewrap tbody tr:hover .lx-av { animation: lx-av-wiggle .5s ease; }
+  }
+
+  /* Ikon chat LiXi di depan nomor WhatsApp (menggantikan 💬) */
+  .tablewrap .customer-table tbody td:nth-child(2):not([colspan])::before {
+    content: "";
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    margin-right: 6px;
+    vertical-align: -4px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%239a7384' stroke-width='1.3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 7a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-8l-6 5v-5H9a4 4 0 0 1-4-4Z' fill='%23c9efe6'/%3E%3Cg stroke='none'%3E%3Ccircle cx='12' cy='10.5' r='1.5' fill='%236b4a5a'/%3E%3Ccircle cx='20' cy='10.5' r='1.5' fill='%236b4a5a'/%3E%3Cellipse cx='9.3' cy='13.5' rx='2' ry='1.2' fill='%23ff9fbd' opacity='.6'/%3E%3Cellipse cx='22.7' cy='13.5' rx='2' ry='1.2' fill='%23ff9fbd' opacity='.6'/%3E%3C/g%3E%3Cpath d='M14.6 12.7q1.4 1.7 2.8 0' fill='none'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* Ukuran ikon di dalam komponen */
+.lx-ico { display: inline-grid; place-items: center; line-height: 0; }
+.lx-ico .ic { width: 22px; height: 22px; display: block; }
+.lx-profit { gap: 4px; }
+.lx-profit .ic { width: 17px; height: 17px; margin: -2px 0; }
+.lx-tier { gap: 2px; }
+.lx-tier .ic { width: 16px; height: 16px; margin: -2px 0; }
+
+/* Badge status transaksi: ikon SVG menggantikan emoji ::before dari Tahap 1 */
+@media (min-width: 601px) {
+  .tablewrap .lx-tx-table .badge.lx-has-ic::before { content: none; display: none; }
+  .tablewrap .lx-tx-table .badge.lx-has-ic { padding: 3px 11px 3px 6px; }
+  .tablewrap .lx-tx-table .badge .ic { width: 20px; height: 20px; margin: -3px 0; }
+}
+@media (max-width: 600px) {
+  .tablewrap .badge .ic { width: 18px; height: 18px; margin: -3px 0; }
+  .lx-ibtn .lx-ico .ic { width: 20px; height: 20px; }
+}
