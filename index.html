@@ -1,315 +1,782 @@
-<!doctype html>
-<html lang="id">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffd9e8">
-<title>Rekapan LiXi Store</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cg%20stroke%3D%22%239a7384%22%20stroke-width%3D%221.3%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2216.0%22%20cy%3D%227.8%22%20r%3D%225.4%22%20fill%3D%22%23ffc3d5%22%2F%3E%3Ccircle%20cx%3D%2223.8%22%20cy%3D%2213.5%22%20r%3D%225.4%22%20fill%3D%22%23ffc3d5%22%2F%3E%3Ccircle%20cx%3D%2220.8%22%20cy%3D%2222.6%22%20r%3D%225.4%22%20fill%3D%22%23ffc3d5%22%2F%3E%3Ccircle%20cx%3D%2211.2%22%20cy%3D%2222.6%22%20r%3D%225.4%22%20fill%3D%22%23ffc3d5%22%2F%3E%3Ccircle%20cx%3D%228.2%22%20cy%3D%2213.5%22%20r%3D%225.4%22%20fill%3D%22%23ffc3d5%22%2F%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%226.2%22%20fill%3D%22%23fff0b8%22%2F%3E%3Cg%20stroke%3D%22none%22%3E%3Ccircle%20cx%3D%2213.7%22%20cy%3D%2215.2%22%20r%3D%221.1%22%20fill%3D%22%236b4a5a%22%2F%3E%3Ccircle%20cx%3D%2218.3%22%20cy%3D%2215.2%22%20r%3D%221.1%22%20fill%3D%22%236b4a5a%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M15%2017.099999999999998q1%201.2%202%200%22%20fill%3D%22none%22%20stroke-width%3D%221%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+/* LiXi Store — lapisan tambahan tampilan.
+ * Muat setelah style.css. Semua warna utama mengikuti variabel tema aplikasi.
+ * Cache: naikkan angka ?v= pada index.html setiap kali file ini diubah. */
 
-<!-- Font Kawaii: Elsie & Nunito -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+/* ========================================================================== 
+   KOMPONEN
+   ========================================================================== */
 
-<script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script defer src="app.js?v=2"></script>
-<script defer src="polish.js?v=2"></script>
-<script defer src="safety.js?v=2"></script>
-<script defer src="backup.js?v=2"></script>
-<script defer src="resilience.js?v=2"></script>
-<script defer src="trend12.js?v=2"></script>
-<script defer src="customers.js?v=2"></script>
-<script defer src="txdate.js?v=2"></script>
-<script defer src="tablecute.js?v=2"></script>
-<link rel="stylesheet" href="style.css?v=2">
-<link rel="stylesheet" href="extras.css?v=6">
+/* Lencana status: konsisten dengan palet tema yang sedang aktif */
+.lx-expired-table .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--p3);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.lx-expired-table .badge.bactive {
+  color: var(--pd);
+  background: var(--p2);
+}
+.lx-expired-table .badge.bsoon {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--p2) 72%, var(--p3));
+  border-style: dashed;
+}
+.lx-expired-table .badge.bexpired {
+  color: var(--ink);
+  background: var(--p3);
+  border-color: var(--p);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p) 18%, transparent);
+}
+.lx-expired-table .badge.bexpired::before {
+  content: "✦";
+  color: var(--pd);
+  font-size: 11px;
+}
 
-</head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-home" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 15.5 16 5l11.5 10.5V26a2.5 2.5 0 0 1-2.5 2.5H7A2.5 2.5 0 0 1 4.5 26Z" fill="#ffc9dc"/><g stroke="none"><circle cx="12" cy="19" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="19" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="22" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="22" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 21.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-receipt" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M8 4h16v24l-4-2.6-4 2.6-4-2.6L8 28Z" fill="#fff0b8"/><g stroke="none"><circle cx="12" cy="13" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="13" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="16" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="16" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 15.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-users" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="9" cy="9" r="4.5" fill="#cfe3ff"/><circle cx="23" cy="9" r="4.5" fill="#cfe3ff"/><circle cx="16" cy="18" r="11" fill="#cfe3ff"/><g stroke="none"><circle cx="12" cy="17" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="17" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="20" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="20" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 19.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-box" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="9" width="24" height="19" rx="5" fill="#ffd9b3"/><rect x="2.5" y="5" width="27" height="7" rx="3" fill="#ffc592"/><g stroke="none"><circle cx="12" cy="19" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="19" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="22" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="22" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 21.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-clock" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="12" fill="#e4d6ff"/><path d="M16 8.5V16l4.5 2.5" fill="none"/></g></symbol><symbol id="i-chart" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="4" width="24" height="24" rx="7" fill="#c9efe6"/><g stroke="none"><circle cx="12" cy="10" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="10" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="13" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="13" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 12.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-gear" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="26.0" cy="16.0" r="4" fill="#ffe9a8"/><circle cx="23.1" cy="23.1" r="4" fill="#ffe9a8"/><circle cx="16.0" cy="26.0" r="4" fill="#ffe9a8"/><circle cx="8.9" cy="23.1" r="4" fill="#ffe9a8"/><circle cx="6.0" cy="16.0" r="4" fill="#ffe9a8"/><circle cx="8.9" cy="8.9" r="4" fill="#ffe9a8"/><circle cx="16.0" cy="6.0" r="4" fill="#ffe9a8"/><circle cx="23.1" cy="8.9" r="4" fill="#ffe9a8"/><circle cx="16" cy="16" r="9" fill="#ffe9a8"/><g stroke="none"><circle cx="12" cy="15" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="15" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="18" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="18" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 17.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-sun" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M27.5 16.0L30.5 16.0" fill="none" stroke="#f3b84a"/><path d="M24.1 24.1L26.3 26.3" fill="none" stroke="#f3b84a"/><path d="M16.0 27.5L16.0 30.5" fill="none" stroke="#f3b84a"/><path d="M7.9 24.1L5.7 26.3" fill="none" stroke="#f3b84a"/><path d="M4.5 16.0L1.5 16.0" fill="none" stroke="#f3b84a"/><path d="M7.9 7.9L5.7 5.7" fill="none" stroke="#f3b84a"/><path d="M16.0 4.5L16.0 1.5" fill="none" stroke="#f3b84a"/><path d="M24.1 7.9L26.3 5.7" fill="none" stroke="#f3b84a"/><circle cx="16" cy="16" r="9" fill="#ffe08a"/><g stroke="none"><circle cx="12" cy="15" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="15" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="18" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="18" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 17.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-fire" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3C21 10 27 14 27 20a11 11 0 0 1-22 0C5 14 11 11 16 3Z" fill="#ffc9a3"/><g stroke="none"><circle cx="12" cy="20" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="20" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="23" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="23" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 22.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-bow" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 16 4 8v16ZM16 16l12-8v16Z" fill="#ffc3d5"/><circle cx="16" cy="16" r="4.5" fill="#ffaac6"/></g></symbol><symbol id="i-heart" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 28C4 19 3 11 9 8c4-2 7 1 7 3 0-2 3-5 7-3 6 3 5 11-7 20Z" fill="#ffc3d5"/><g stroke="none"><circle cx="12" cy="16" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="16" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="19" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="19" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 18.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-sparkle" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3l3.5 9.5L29 16l-9.5 3.5L16 29l-3.5-9.5L3 16l9.5-3.5Z" fill="#e4d6ff"/><g stroke="none"><circle cx="12" cy="15" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="15" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="18" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="18" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 17.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-star" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 3.5l3.8 7.8 8.5 1.2-6.2 6 1.5 8.5L16 22.9 8.4 27l1.5-8.5-6.2-6 8.5-1.2Z" fill="#fff0b8"/><g stroke="none"><circle cx="12" cy="15" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="15" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="18" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="18" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 17.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-mail" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="3.5" y="7" width="25" height="18" rx="4" fill="#fff0b8"/><path d="M4 9l12 9 12-9" fill="none"/></g></symbol><symbol id="i-cal" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="6" width="24" height="22" rx="6" fill="#ffd1e3"/><path d="M10 3v6M22 3v6" fill="none"/><g stroke="none"><circle cx="12" cy="17" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="17" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="20" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="20" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 19.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-door" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="4" width="18" height="24" rx="5" fill="#ffcfc7"/><g stroke="none"><circle cx="12" cy="14" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="14" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="17" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="17" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 16.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-target" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3"><circle cx="16" cy="16" r="12.5" fill="#ffc9dc"/><circle cx="16" cy="16" r="8" fill="#fff"/><circle cx="16" cy="16" r="3.6" fill="#ff9fbd"/></g></symbol></svg>
+/* Dialog utama bergaya kawaii, tetapi tetap memakai warna tema aktif */
+.lx-dialog {
+  background: rgba(0, 0, 0, .35);
+  background: color-mix(in srgb, var(--ink) 38%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.lx-dialog .box {
+  position: relative;
+  border: 2px solid var(--p3);
+  border-radius: 28px;
+  background: linear-gradient(145deg, var(--panel), var(--p2) 145%);
+  box-shadow:
+    0 7px 0 color-mix(in srgb, var(--p3) 88%, transparent),
+    0 22px 55px color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.lx-dialog .box > .ph:first-child {
+  border-bottom: 1px dashed var(--p3);
+}
+.lx-dialog .box > .ph:first-child h2::before {
+  content: "✿";
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--p);
+  font-size: .9em;
+}
+.lx-dialog .box .actions {
+  border-top: 1px dashed var(--p3);
+}
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" id="lixi-icons-sprite"><symbol id="th-light" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="16.0" cy="7.8" r="5.4" fill="#ffc3d5"/><circle cx="23.8" cy="13.5" r="5.4" fill="#ffc3d5"/><circle cx="20.8" cy="22.6" r="5.4" fill="#ffc3d5"/><circle cx="11.2" cy="22.6" r="5.4" fill="#ffc3d5"/><circle cx="8.2" cy="13.5" r="5.4" fill="#ffc3d5"/><circle cx="16" cy="16" r="6.2" fill="#fff0b8"/><g stroke="none"><circle cx="13.7" cy="15.2" r="1.1" fill="#6b4a5a"/><circle cx="18.3" cy="15.2" r="1.1" fill="#6b4a5a"/></g><path d="M15 17.099999999999998q1 1.2 2 0" fill="none" stroke-width="1"/></g></symbol><symbol id="th-matcha" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 24C4 13 12 5 27 5c0 14-7 22-18 22-2 0-3-1-4-3Z" fill="#cdeac0"/><path d="M5 24l-2.5 4" fill="none"/><g stroke="none"><circle cx="13.6" cy="15" r="1.3" fill="#6b4a5a"/><circle cx="19.4" cy="15" r="1.3" fill="#6b4a5a"/><ellipse cx="11.6" cy="17.6" rx="1.8" ry="1.1" fill="#ff9fbd" opacity=".6"/><ellipse cx="21.4" cy="17.6" rx="1.8" ry="1.1" fill="#ff9fbd" opacity=".6"/></g><path d="M15.2 17.2q1.3 1.6 2.6 0" fill="none"/></g></symbol><symbol id="th-taro" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M4.5 18c0-7.500 6-12.500 13-11.500 6.500 1 10 6 10 11.500 0 5-4.500 8.500-10.500 8.500-7 0-12.500-2.500-12.500-8.500Z" fill="#dccdf3"/><g stroke="none" fill="#c4b0ea"><circle cx="9" cy="14" r="1"/><circle cx="23.500" cy="12" r="1"/><circle cx="24" cy="22" r="1"/></g><g stroke="none"><circle cx="12" cy="16.5" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="16.5" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="19.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="19.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 18.7q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="th-peach" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 28.500C8 28.500 3.500 22.500 4.500 16 5.500 10 11 7 16 9.500 21 7 26.500 10 27.500 16 28.500 22.500 24 28.500 16 28.500Z" fill="#ffd1b8"/><path d="M16 9.500c0-3.500 2.500-6 6-6 0 3.500-2.500 6-6 6Z" fill="#c9e8bf"/><g stroke="none"><circle cx="12" cy="17" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="17" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="20" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="20" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 19.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="th-blue" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="17.500" r="11.500" fill="#c9d9f7"/><path d="M10.500 7.500l2.700 3.200 2.800-4 2.800 4 2.700-3.200-1.200 5.300h-8.600Z" fill="#aabfee"/><g stroke="none"><circle cx="12" cy="17" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="17" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="20" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="20" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 19.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="th-candy" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 29C7 22 4.500 14.500 7.500 10.500c3-3.500 6.500-1.500 8.500-1.500s5.500-2 8.500 1.500c3 4 .5 11.500-8.500 18.500Z" fill="#ffb3c9"/><path d="M9.500 9.500L16 6l6.500 3.500-6.500 2.500Z" fill="#c9e8bf"/><g stroke="none" fill="#fff0b8"><circle cx="9.500" cy="16" r=".9"/><circle cx="22.500" cy="16" r=".9"/><circle cx="12.500" cy="23" r=".9"/><circle cx="19.500" cy="23" r=".9"/></g><g stroke="none"><circle cx="12" cy="15.5" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="15.5" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="18.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="18.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 17.7q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="th-dark" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M20 4a12 12 0 1 0 8.500 15.500A9.500 9.500 0 0 1 20 4Z" fill="#e4d6ff"/><path d="M25.500 6.500l.9 2.300 2.300.9-2.300.9-.9 2.300-.9-2.300-2.300-.9 2.300-.9Z" fill="#fff0b8"/><g stroke="none"><circle cx="12" cy="17" r="1.3" fill="#6b4a5a"/><ellipse cx="9.500" cy="20.500" rx="1.800" ry="1.100" fill="#ff9fbd" opacity=".6"/></g><path d="M12 21.500q1.300 1.600 2.600 0" fill="none"/></g></symbol><symbol id="i-eye" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M2.500 16C7 8.500 25 8.500 29.500 16 25 23.500 7 23.500 2.500 16Z" fill="#fff"/><circle cx="16" cy="16" r="5.500" fill="#cfe3ff"/><circle cx="16" cy="16" r="2.600" fill="#6b4a5a" stroke="none"/><circle cx="14.800" cy="14.700" r="1" fill="#fff" stroke="none"/><g stroke="none"><ellipse cx="7" cy="20.500" rx="2" ry="1.200" fill="#ff9fbd" opacity=".6"/><ellipse cx="25" cy="20.500" rx="2" ry="1.200" fill="#ff9fbd" opacity=".6"/></g></g></symbol><symbol id="i-eyeoff" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M3.500 14q12.500 11 25 0" fill="none" stroke-width="2"/><path d="M8 19.500l-2.500 3M16 22v4M24 19.500l2.500 3" fill="none"/><g stroke="none"><ellipse cx="6.500" cy="17" rx="2" ry="1.200" fill="#ff9fbd" opacity=".6"/><ellipse cx="25.500" cy="17" rx="2" ry="1.200" fill="#ff9fbd" opacity=".6"/></g><path d="M16 5l1 2.400 2.400 1-2.400 1-1 2.400-1-2.400-2.400-1 2.400-1Z" fill="#fff0b8"/></g></symbol><symbol id="i-pencil" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M7 25l1.500-6 13-13 4.500 4.500-13 13Z" fill="#ffe9a8"/><path d="M7 25l1.500-6 4.500 4.500Z" fill="#ffd9b3"/><path d="M21.500 6l2.800-2.800a1.600 1.600 0 0 1 2.200 0l2.300 2.300a1.600 1.600 0 0 1 0 2.200L26 10.500Z" fill="#ffb3c9"/><path d="M19 8.500l4.500 4.500" fill="none"/></g></symbol><symbol id="i-chat" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5 7a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-8l-6 5v-5H9a4 4 0 0 1-4-4Z" fill="#c9efe6"/><g stroke="none"><circle cx="12" cy="10.5" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="10.5" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="13.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="13.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 12.7q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-renew" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="16" cy="16" r="12.500" fill="#e4d6ff"/><path d="M9.500 14.500A6.800 6.800 0 0 1 21.500 11M21.800 7v4.600h-4.600M22.500 17.500A6.800 6.800 0 0 1 10.500 21M10.200 25v-4.600h4.600" fill="none" stroke-width="1.800"/></g></symbol><symbol id="i-broom" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M25 3.500L15 15" fill="none" stroke="#d9a066" stroke-width="3"/><path d="M10.500 14.500l7 7-5 7.500C7.500 29 3.500 25 3 20.500Z" fill="#ffe9a8"/><path d="M8 17l6 6M5.500 21l4.500 4.500" fill="none"/></g></symbol><symbol id="i-search" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><circle cx="13" cy="13" r="8.500" fill="#e2f1ff"/><path d="M19.500 19.500l7.500 7.500" fill="none" stroke-width="3.200"/><path d="M8.500 11a5 5 0 0 1 4-3.500" fill="none" stroke="#fff" stroke-width="1.800"/></g></symbol><symbol id="i-copy" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="3.500" width="17" height="21" rx="4.500" fill="#fff0b8"/><rect x="4.500" y="8.500" width="17" height="21" rx="4.500" fill="#ffd1e3"/><g stroke="none"><circle cx="10.7" cy="19" r="1.1" fill="#6b4a5a"/><circle cx="15.3" cy="19" r="1.1" fill="#6b4a5a"/></g><path d="M12 20.9q1 1.2 2 0" fill="none" stroke-width="1"/><g stroke="none"><ellipse cx="8.800" cy="21.800" rx="1.600" ry="1" fill="#ff9fbd" opacity=".6"/><ellipse cx="17.200" cy="21.800" rx="1.600" ry="1" fill="#ff9fbd" opacity=".6"/></g></g></symbol><symbol id="i-crown" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M3.500 10.500l5.500 5.500 7-9 7 9 5.500-5.500L25 27H7Z" fill="#ffe08a"/><g fill="#ff9fbd"><circle cx="3.500" cy="10" r="1.800"/><circle cx="16" cy="6" r="1.800"/><circle cx="28.500" cy="10" r="1.800"/></g><g stroke="none"><circle cx="12" cy="18.5" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="18.5" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="21.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="21.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 20.7q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-bell" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M16 4a8 8 0 0 0-8 8v6l-3 4.500h22L24 18v-6a8 8 0 0 0-8-8Z" fill="#fff0b8"/><path d="M13 25.500a3 3 0 0 0 6 0Z" fill="#ffc592"/><g stroke="none"><circle cx="12" cy="12.5" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="12.5" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="15.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="15.5" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 14.7q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-ghost" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M5.500 28V14a10.500 10.500 0 0 1 21 0v14l-3.500-3-3.500 3-3.500-3-3.500 3-3.500-3Z" fill="#f4eeff"/><g stroke="none"><circle cx="12" cy="14" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="14" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="17" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="17" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 16.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-boba" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><rect x="14.500" y="2" width="3.500" height="9" rx="1.700" fill="#ffaac6" transform="rotate(10 16 6)"/><path d="M7 9h18l-2 17a3 3 0 0 1-3 2.500h-8a3 3 0 0 1-3-2.500Z" fill="#ffd1e3"/><path d="M6 9.500h20" fill="none" stroke-width="2.200"/><g fill="#7b5a57" stroke="none"><circle cx="12" cy="26" r="1.700"/><circle cx="16" cy="26.500" r="1.700"/><circle cx="20" cy="26" r="1.700"/></g><g stroke="none"><circle cx="12" cy="16" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="16" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="19" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="19" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 18.2q1.4 1.7 2.8 0" fill="none"/></g></symbol><symbol id="i-bunny" viewBox="0 0 32 32"><g stroke="#9a7384" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14C6.500 8 6.500 2.500 10.200 2.500S14 8.500 14 13.500Z" fill="#fff8fb"/><path d="M22 14c3.500-6 3.500-11.500-.2-11.500S18 8.500 18 13.500Z" fill="#fff8fb"/><path d="M10.700 11.500C9.400 8.500 9.200 5.800 10.300 5.300S12.200 8 12.400 11.500Z" fill="#ffc3d5" stroke="none"/><path d="M21.300 11.500c1.300-3 1.500-5.700.4-6.200S19.800 8 19.600 11.500Z" fill="#ffc3d5" stroke="none"/><ellipse cx="16" cy="20.500" rx="12" ry="9.500" fill="#fff8fb"/><g stroke="none"><circle cx="12" cy="19.2" r="1.5" fill="#6b4a5a"/><circle cx="20" cy="19.2" r="1.5" fill="#6b4a5a"/><ellipse cx="9.3" cy="22.2" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/><ellipse cx="22.7" cy="22.2" rx="2" ry="1.2" fill="#ff9fbd" opacity=".6"/></g><path d="M14.6 21.4q1.4 1.7 2.8 0" fill="none"/><ellipse cx="16" cy="19.600" rx=".9" ry=".6" fill="#ff7fa8" stroke="none"/></g></symbol></svg>
-<div id="authScreen" style="position:fixed;inset:0;background:transparent;z-index:9999;display:flex;align-items:center;justify-content:center;">
-  <div class="panel" style="width:100%;max-width:320px;text-align:center;border-radius: 25px; box-shadow: 0 15px 40px rgba(0,0,0,0.1);">
-    <div class="auth-mascot"><svg class="ic" aria-hidden="true"><use href="#th-light"/></svg></div>
-    <h2 style="font-family:var(--fh); color:var(--p); margin:5px 0 5px; font-size:28px; font-weight:600"><svg class="ic ic-sm" aria-hidden="true"><use href="#th-light"/></svg> Rekapan LiXi Store</h2>
-    <p class="muted" style="margin-bottom:20px;font-size:14px">Login untuk mengakses database</p>
-    <input id="loginEmail" type="email" autocomplete="username" placeholder="Email Supabase" style="margin-bottom:12px; text-align:center">
-    <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password" style="margin-bottom:15px; text-align:center">
-    <button class="btn" style="width:100%" onclick="doLogin()">Masuk</button>
-    <div id="loginError" class="error"></div>
-  </div>
-</div>
+/* ========================================================================== 
+   DEKORASI
+   ========================================================================== */
 
-<div class="app" id="appMain">
-  <aside class="side">
-    <div class="logo"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg> Rekapan LiXi Store<small>Sales & Profit</small></div>
-    <div class="nav">
-      <div class="nav-label">MAIN</div>
-      <button class="active" data-page="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg> <span>Dashboard</span></button>
-      <button data-page="transaksi"><svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg> <span>Transaksi</span></button>
-      <button data-page="pelanggan"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg> <span>Pelanggan</span></button>
-      <button data-page="produk"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg> <span>Produk</span></button>
-      <button data-page="expired"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg> <span>Expired</span></button>
-      <button data-page="laporan"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg> <span>Laporan</span></button>
-      <div class="nav-label nav-label-bottom">SYSTEM</div>
-      <button data-page="pengaturan"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg> <span>Pengaturan</span></button>
-    </div>
-    <button type="button" class="nav-logout" onclick="doLogout()"><svg class="ic" aria-hidden="true"><use href="#i-door"/></svg> <span>Keluar</span></button>
-  </aside>
+/* Penanda lembut pada kartu jumlah expired */
+.lx-expired-cards .card {
+  position: relative;
+  overflow: hidden;
+}
+.lx-expired-cards .card:nth-child(4) {
+  border-color: var(--p3);
+  background: linear-gradient(145deg, var(--panel), var(--p2));
+}
+.lx-expired-cards .card:nth-child(4)::after {
+  content: "⌛";
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  font-size: 19px;
+  opacity: .72;
+  pointer-events: none;
+}
+.lx-dialog .box::before,
+.lx-dialog .box::after {
+  position: absolute;
+  z-index: 1;
+  color: var(--p);
+  opacity: .65;
+  pointer-events: none;
+}
+.lx-dialog .box::before {
+  content: "✧";
+  top: 9px;
+  right: 15px;
+  font-size: 18px;
+}
+.lx-dialog .box::after {
+  content: "·";
+  top: 31px;
+  right: 25px;
+  font-size: 23px;
+}
 
-  <main class="main">
-    <div class="global-bar">
-      <div class="global-bar-left">
-        <label class="topbar-control month-control" for="globalMonth" title="Pilih bulan rekapan"><span class="topbar-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg></span><input type="month" id="globalMonth" class="search" aria-label="Pilih bulan rekapan" onchange="changeMonth()"></label>
-        <div id="liveClock" class="topbar-control clock-control" role="timer" aria-label="Jam lokal"><span class="topbar-icon" aria-hidden="true"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></span><span id="liveClockText">00:00</span></div>
-      </div>
-      <div class="global-bar-actions" aria-label="Kontrol aplikasi">
-        <button type="button" id="moneyToggle" class="btn light topbar-icon-btn" onclick="toggleMoney()" title="Sembunyikan saldo" aria-label="Sembunyikan saldo"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>
-        <div class="theme-wrap"><button type="button" id="themeToggle" class="btn light topbar-icon-btn" onclick="toggleThemeMenu(event)" title="Pilih tema" aria-label="Pilih tema" aria-haspopup="true" aria-expanded="false">🌸</button><div class="theme-pop" id="themePop" role="menu"></div></div>
-      </div>
-    </div>
+/* Pelanggan: ubah nomor & hapus (customers.js) */
+.lx-cust-actions { display: inline; }
+.btn.light.lx-cust-del {
+  color: color-mix(in srgb, var(--red) 72%, black);
+  border-color: color-mix(in srgb, var(--red) 38%, var(--p3));
+}
+.lx-cust-dialog .box { width: min(460px, 100%); }
+.lx-cust-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 2px dashed var(--p3);
+  border-radius: 18px;
+  background: var(--p2);
+}
+.lx-cust-gap { margin-top: 12px; }
+.lx-cust-card b { font-weight: 900; overflow-wrap: anywhere; }
+.lx-cust-stats { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.lx-cust-stats b { color: var(--ink); }
+.lx-cust-hint { min-height: 20px; margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.lx-cust-hint.ok { color: var(--ink); }
+.lx-cust-hint.ok::before { content: "✓ "; }
+.lx-cust-hint.bad { color: color-mix(in srgb, var(--red) 72%, black); }
+.lx-cust-hint.bad::before { content: "! "; }
+.lx-cust-warn {
+  margin: 12px 0;
+  padding: 11px 14px;
+  border: 2px dashed var(--yellow);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--yellow) 10%, var(--panel));
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.lx-cust-warn.is-danger {
+  border-color: var(--red);
+  background: color-mix(in srgb, var(--red) 9%, var(--panel));
+}
+.lx-cust-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+.lx-cust-note { margin: 12px 0 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.lx-cust-dialog .btn.lx-cust-danger { background: color-mix(in srgb, var(--red) 72%, black); }
 
-    <section id="dashboard" class="page show">
-      <div class="top">
-        <div><h1 id="greetingText">Dashboard ✨</h1><div class="muted" id="today"></div></div>
-        <button class="btn" onclick="openTx()">＋ Transaksi</button>
-      </div>
+/* ========================================================================== 
+   RESPONSIF
+   ========================================================================== */
 
-      <div class="panel goal-card">
-        <div class="goal-top">
-          <div class="goal-mascot"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg></div>
-          <div class="goal-info">
-            <div class="goal-title">Target Omzet Bulan Ini <button type="button" class="goal-edit" onclick="editTarget()" title="Edit target" aria-label="Edit target"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg></button></div>
-            <div class="goal-text" id="goalText">Rp0 / Rp0 (0%)</div>
-          </div>
-          <div class="goal-pct" id="goalPct">0%</div>
-        </div>
-        <div class="goal-wrap"><div class="goal-fill" id="goalFill"></div></div>
-        <div class="goal-ticks"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
-        <div class="goal-msg" id="goalMsg">Semangat, baru mulai! 🌱</div>
-      </div>
+@media (max-width: 600px) {
+  .lx-dialog .box {
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -4px 0 var(--p3), 0 -12px 34px color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
 
-      <div class="dash-grid-kawaii">
-        <!-- 8 KARTU KAWAII -->
-        <div class="cards">
-          <!-- 4 Kartu Baris Pertama -->
-          <div class="kawaii-card kc-lemon"><span class="k-mini">TODAY</span><div class="k-icon"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg></div><div class="k-title">Omzet Hari Ini</div><div class="k-value" id="dOmzetToday">Rp0</div></div>
-          <div class="kawaii-card kc-peach"><span class="k-mini">TODAY</span><div class="k-icon"><svg class="ic" aria-hidden="true"><use href="#i-fire"/></svg></div><div class="k-title">Profit Hari Ini</div><div class="k-value" id="dProfitToday">Rp0</div></div>
-          <div class="kawaii-card kc-pink"><span class="k-mini">MONTH</span><div class="k-icon"><svg class="ic" aria-hidden="true"><use href="#i-bow"/></svg></div><div class="k-title">Omzet Bulan Ini</div><div class="k-value" id="dOmzet">Rp0</div></div>
-          <div class="kawaii-card kc-mint"><span class="k-mini">MONTH</span><div class="k-icon"><svg class="ic" aria-hidden="true"><use href="#i-heart"/></svg></div><div class="k-title">Profit Bulan Ini</div><div class="k-value" id="dProfit">Rp0</div></div>
+@media (prefers-reduced-motion: reduce) {
+  .lx-dialog .box {
+    animation: none;
+  }
+}
 
-          <!-- 4 Kartu Baris Kedua -->
-          <div class="kawaii-card kc-lilac"><span class="k-mini">WEEK</span><div class="k-icon"><svg class="ic" aria-hidden="true"><use href="#i-sparkle"/></svg></div><div class="k-title">Profit Minggu Ini</div><div class="k-value" id="dProfitWeek">Rp0</div></div>
-          <div class="kawaii-card kc-blue"><span class="k-mini">PEOPLE</span><div class="k-icon"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></div><div class="k-title">Pelanggan Bulan Ini</div><div class="k-value" id="dCustTotal">0</div></div>
-          <div class="kawaii-card kc-peach"><span class="k-mini">LOYAL</span><div class="k-icon"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></div><div class="k-title">Total Pelanggan Setia</div><div class="k-value" id="dRepeatCust">0</div></div>
-          <div class="kawaii-card kc-lemon"><span class="k-mini">ORDER</span><div class="k-icon"><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg></div><div class="k-title">Transaksi Bulan Ini</div><div class="k-value" id="dCount">0</div></div>
-        </div>
+/* ==========================================================================
+   TAHAP 1 — TABEL PELANGGAN & TRANSAKSI (CSS saja)
+   Berlaku di layar >=900px. Di bawah itu (HP & tablet) tabel tampil sebagai kartu (Tahap 3). Warna selalu dari variabel tema.
+   ========================================================================== */
 
-        <div class="chart-panel-kawaii omzet-visual">
-          <div class="omzet-head">
-            <div>
-              <span class="omzet-eyebrow">INSIGHT BULANAN ✦</span>
-              <h3>Visualisasi Omzet <svg class="ic ic-sm" aria-hidden="true"><use href="#i-boba"/></svg></h3>
-            </div>
-            <span class="omzet-ribbon"><svg class="ic ic-sm" aria-hidden="true"><use href="#th-light"/></svg> LIXI</span>
-          </div>
-          <div class="omzet-chart-wrap">
-            <div class="omzet-glow"></div>
-            <div class="donut-center-info">
-              <span class="donut-center-kicker">OMZET BULAN INI</span>
-              <strong id="dChartOmzet">Rp0</strong>
-              <small id="dChartPct">0% profit</small>
-            </div>
-          </div>
-          <div class="omzet-legend">
-            <div class="omzet-legend-item">
-              <span class="legend-dot legend-profit"></span>
-              <div><span>Profit Bersih</span><strong id="dChartProfit">Rp0</strong></div>
-            </div>
-            <div class="omzet-legend-item">
-              <span class="legend-dot legend-cost"></span>
-              <div><span>Modal Keluar</span><strong id="dChartCost">Rp0</strong></div>
-            </div>
-          </div>
-        </div>
-      </div>
+@keyframes lx-av-wiggle {
+  0%, 100% { transform: translateY(-50%) rotate(0); }
+  30% { transform: translateY(-50%) rotate(-9deg); }
+  65% { transform: translateY(-50%) rotate(7deg); }
+}
 
-      <div class="insight-panel" id="lixiInsightPanel">
-        <div class="insight-head">
-          <div><h2>Insight LiXi <svg class="ic ic-sm" aria-hidden="true"><use href="#i-sparkle"/></svg></h2><div class="insight-sub">Ringkasan otomatis dari transaksi bulan yang sedang dipilih</div></div>
-          <span class="insight-badge">SMART • RINGAN</span>
-        </div>
-        <div class="insight-grid">
-          <div class="insight-item"><div class="ii-icon"><svg class="ic" aria-hidden="true"><use href="#i-star"/></svg></div><div class="ii-body"><div class="ii-label">Produk terlaris</div><div class="ii-value" id="insTopProduct">-</div><div class="ii-note" id="insTopProductNote">Belum ada transaksi</div></div></div>
-          <div class="insight-item"><div class="ii-icon"><svg class="ic" aria-hidden="true"><use href="#i-bow"/></svg></div><div class="ii-body"><div class="ii-label">Avg profit / trx</div><div class="ii-value" id="insAvgProfit">Rp0</div><div class="ii-note">Rata-rata profit per transaksi</div></div></div>
-          <div class="insight-item"><div class="ii-icon"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></div><div class="ii-body"><div class="ii-label">Vs bulan lalu</div><div class="ii-value" id="insMonthChange">0%</div><div class="ii-note" id="insMonthChangeNote">Belum ada pembanding</div></div></div>
-        </div>
-      </div>
+@media (min-width: 900px) {
 
-      <div class="grid2" style="margin-top:18px;">
-        <div class="panel" style="margin-top:0"><div class="ph"><h2>Transaksi Terbaru</h2><button class="btn light" onclick="page('transaksi')">Lihat semua</button></div>
-          <div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Pelanggan</th><th>Produk</th><th>Profit</th><th>Status</th></tr></thead><tbody id="recent"></tbody></table></div>
-        </div>
-        <div class="panel" style="margin-top:0"><div class="ph"><h2>Expired Terdekat</h2><button class="btn light" onclick="page('expired')">Lihat</button></div>
-          <div id="dashSoon"></div>
-        </div>
-      </div>
-    </section>
+  /* 1. Baris jadi kartu mungil */
+  .tablewrap .customer-table,
+  .tablewrap .lx-tx-table {
+    border-collapse: separate;
+    border-spacing: 0 9px;
+  }
+  .tablewrap .customer-table tbody tr:nth-child(n),
+  .tablewrap .lx-tx-table tbody tr:nth-child(n),
+  .tablewrap .customer-table tbody tr:nth-child(n):hover,
+  .tablewrap .lx-tx-table tbody tr:nth-child(n):hover {
+    background: transparent;            /* matikan zebra bawaan, kartu yang jadi latar */
+  }
+  .tablewrap .customer-table tbody td:not([colspan]),
+  .tablewrap .lx-tx-table tbody td:not([colspan]) {
+    position: relative;
+    padding: 13px 12px;
+    border-top: 1.5px solid var(--p3);
+    border-bottom: 1.5px solid var(--p3);
+    background: color-mix(in srgb, var(--p2) 55%, var(--panel));
+    box-shadow: 0 3px 0 var(--p3);
+    transition: transform .18s var(--bounce, ease), background-color .18s ease;
+  }
+  .tablewrap .customer-table tbody td:not([colspan]):first-child,
+  .tablewrap .lx-tx-table tbody td:not([colspan]):first-child {
+    border-left: 5px solid var(--p3);
+    border-radius: 18px 0 0 18px;
+  }
+  .tablewrap .customer-table tbody td:not([colspan]):last-child,
+  .tablewrap .lx-tx-table tbody td:not([colspan]):last-child {
+    border-right: 1.5px solid var(--p3);
+    border-radius: 0 18px 18px 0;
+  }
+  .tablewrap .customer-table tbody td[colspan],
+  .tablewrap .lx-tx-table tbody td[colspan] {
+    border: 0;
+    background: none;
+  }
 
-    <section id="transaksi" class="page"><div class="top"><div><h1>Rekapan Transaksi <svg class="ic" aria-hidden="true"><use href="#i-receipt"/></svg></h1><div class="muted">Tambah, edit, hapus dan export data.</div></div><div><button class="btn light" onclick="exportCSV()">↓ Export CSV</button> <button class="btn" onclick="openTx()">＋ Tambah</button></div></div>
-      <div class="panel">
-        <div class="ph">
-          <h2>Semua Transaksi</h2>
-          <div style="display:flex; gap:8px">
-            <select id="filterType" class="search" onchange="resetTxPageAndRender()" style="padding:8px 10px; max-width:140px; border-radius:10px; font-size:13px; font-weight:700;">
-              <option value="all">🌟 Semua Data</option>
-              <option value="new">🆕 Pelanggan Baru</option>
-              <option value="repeat">👑 Repeat Order</option>
-              <option value="active">✅ Aktif</option>
-              <option value="soon">⏳ Segera Habis</option>
-              <option value="expired">⌛ Expired</option>
-            </select>
-            <input class="search" id="search" placeholder="🔎 Cari data..." oninput="scheduleRenderTx()" style="max-width:180px">
-          </div>
-        </div>
-      <div class="tablewrap"><table class="lx-tx-table"><thead><tr><th data-sort="date" tabindex="0">Tanggal</th><th data-sort="customer" tabindex="0">Pelanggan</th><th data-sort="product" tabindex="0">Produk</th><th>Paket</th><th data-sort="price" tabindex="0">Jual</th><th>Modal</th><th data-sort="profit" tabindex="0">Profit</th><th data-sort="expire" tabindex="0">Expired</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="txTable"></tbody></table></div></div>
-    </section>
+  /* 2. Header berbentuk pil pastel */
+  .tablewrap .customer-table thead th,
+  .tablewrap .lx-tx-table thead th {
+    padding: 10px 12px;
+    border-bottom: 0;
+    background: var(--p3);
+    color: var(--pd, var(--p));
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .tablewrap .customer-table thead th:first-child,
+  .tablewrap .lx-tx-table thead th:first-child { border-radius: 999px 0 0 999px; padding-left: 18px; }
+  .tablewrap .customer-table thead th:last-child,
+  .tablewrap .lx-tx-table thead th:last-child { border-radius: 0 999px 999px 0; }
 
-    <section id="pelanggan" class="page">
-      <div class="top">
-        <div><h1>Pelanggan <svg class="ic" aria-hidden="true"><use href="#i-users"/></svg></h1><div class="muted">Profil dan total pembelian sepanjang waktu tetap tersimpan meski transaksi lama di-Sapu Bersih.</div><div id="customerPersistenceStatus" class="customer-meta" style="margin-top:5px">Memeriksa penyimpanan profil pelanggan…</div></div>
-      </div>
-      <div class="customer-stat-grid">
-        <div class="customer-stat"><span>TOTAL PELANGGAN</span><strong id="cTotal">0</strong></div>
-        <div class="customer-stat"><span>PELANGGAN LOYAL</span><strong id="cLoyal">0</strong></div>
-        <div class="customer-stat"><span>TRANSAKSI</span><strong id="cTrx">0</strong></div>
-        <div class="customer-stat"><span>AVG BELANJA</span><strong id="cAvg">Rp0</strong></div>
-      </div>
-      <div class="panel">
-        <div class="ph">
-          <h2>Daftar Pelanggan</h2>
-          <div class="customer-toolbar">
-            <select id="customerSort" class="search" onchange="resetCustomerPageAndRender()">
-              <option value="name">Nama A–Z</option>
-              <option value="count">Paling sering transaksi</option>
-              <option value="total">Total belanja terbesar</option>
-              <option value="recent">Pembelian terbaru</option>
-            </select>
-            <input id="customerSearch" class="search" placeholder="🔎 Cari nama / WA..." oninput="scheduleRenderCustomers()">
-          </div>
-        </div>
-        <div class="tablewrap"><table class="customer-table"><thead><tr><th>Pelanggan</th><th>WhatsApp</th><th>Total Pembelian</th><th>Total Belanja</th><th>Terakhir Beli</th><th>Aksi</th></tr></thead><tbody id="customerTable"></tbody></table></div>
-      </div>
-    </section>
+  /* 12. Hover: kartu naik sedikit seperti stiker */
+  @media (hover: hover) {
+    .tablewrap .customer-table tbody tr:hover td:not([colspan]),
+    .tablewrap .lx-tx-table tbody tr:hover td:not([colspan]) {
+      background: var(--p2);
+      transform: translateY(-2px);
+    }
+    .tablewrap .customer-table tbody tr:hover td:first-child::before,
+    .tablewrap .lx-tx-table tbody tr:hover td:nth-child(2)::before {
+      animation: lx-av-wiggle .5s ease;
+    }
+  }
 
-    <section id="produk" class="page"><div class="top"><div><h1>Produk <svg class="ic" aria-hidden="true"><use href="#i-box"/></svg></h1><div class="muted">Kelola paket, durasi, modal dan harga.</div></div><button class="btn" onclick="openProduct()">＋ Produk</button></div>
-      <div class="panel"><div class="tablewrap"><table class="lx-product-table"><thead><tr><th>Produk</th><th>Paket</th><th>Durasi</th><th>Modal</th><th>Harga</th><th>Aksi</th></tr></thead><tbody id="prodTable"></tbody></table></div></div>
-    </section>
+  /* 3. Avatar emoji bergilir di kolom nama pelanggan */
+  .tablewrap .customer-table tbody tr:nth-child(6n+1),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+1) { --lx-av: "🐰"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n+2),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+2) { --lx-av: "🐱"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n+3),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+3) { --lx-av: "🐻"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n+4),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+4) { --lx-av: "🦊"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n+5),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n+5) { --lx-av: "🐼"; }
+  .tablewrap .customer-table tbody tr:nth-child(6n),
+  .tablewrap .lx-tx-table tbody tr:nth-child(6n) { --lx-av: "🐥"; }
 
-    <section id="expired" class="page">
-      <div class="top">
-        <div><h1>Expired <svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg></h1><div class="muted">Masa aktif dari seluruh histori, termasuk transaksi bulan sebelumnya.</div></div>
-        <button class="btn light" style="color:var(--red); border:1px solid #ffd9e8" title="Backup lengkap diunduh otomatis sebelum menghapus" onclick="bulkDeleteExpired()"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-broom"/></svg> Sapu Bersih</button>
-      </div>
-      <div class="cards lx-expired-cards" id="expiredCards"><div class="card"><div class="label">Hari Ini</div><div class="value red" id="eToday">0</div></div><div class="card"><div class="label">1–3 Hari Lagi</div><div class="value" id="eSoon">0</div></div><div class="card"><div class="label">Aktif</div><div class="value green" id="eActive">0</div></div><div class="card"><div class="label">Sudah Expired</div><div class="value" id="ePast">0</div></div></div>
-      <div class="panel"><div class="tablewrap"><table class="lx-expired-table"><thead><tr><th>Pelanggan</th><th>Produk</th><th>Paket</th><th>Mulai</th><th>Expired</th><th>Sisa Durasi</th><th>Status</th></tr></thead><tbody id="expTable"></tbody></table></div></div>
-    </section>
+  .tablewrap .customer-table tbody td:not([colspan]):first-child,
+  .tablewrap .lx-tx-table tbody td:not([colspan]):nth-child(2) {
+    min-width: 190px;
+    padding-left: 58px;
+  }
+  .tablewrap .customer-table tbody td:not([colspan]):first-child::before,
+  .tablewrap .lx-tx-table tbody td:not([colspan]):nth-child(2)::before {
+    content: var(--lx-av, "🐰");
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1.5px solid var(--p3);
+    border-radius: 50%;
+    background: var(--panel);
+    box-shadow: 0 2px 0 var(--p3);
+    font-size: 18px;
+  }
 
-    <section id="laporan" class="page"><div class="top"><div><h1>Laporan & Analitik <svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg></h1><div class="muted">Ringkasan bisnis Anda bulan ini.</div></div><button class="btn light" onclick="exportCSV()">↓ Export CSV</button></div>
-      <div class="cards" id="laporanSummaryCards"><div class="card"><div class="label">Omzet</div><div class="value pink" id="rOmzet">Rp0</div></div><div class="card"><div class="label">Modal</div><div class="value" id="rCost">Rp0</div></div><div class="card"><div class="label">Profit</div><div class="value green" id="rProfit">Rp0</div></div><div class="card"><div class="label">Margin</div><div class="value" id="rMargin">0%</div></div></div>
+  /* 4. Nomor WhatsApp pelanggan: gaya chip (monospace + ikon 💬) */
+  .tablewrap .customer-table tbody td:nth-child(2):not([colspan]) {
+    font: 700 12.5px/1.9 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--ink);
+  }
+  .tablewrap .customer-table tbody td:nth-child(2):not([colspan])::before {
+    content: "💬 ";
+    font-family: inherit;
+  }
+  .tablewrap .customer-table tbody td:nth-child(2) .badge { font-family: var(--fh, inherit); }
+  .tablewrap .customer-table tbody td:nth-child(3) b {
+    display: inline-block;
+    min-width: 28px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--p3);
+    color: var(--pd, var(--p));
+    text-align: center;
+  }
 
-      <div class="grid2">
-        <div class="panel">
-          <div class="ph"><h2>Si Paling Sering Jajan <svg class="ic ic-sm" aria-hidden="true"><use href="#i-crown"/></svg></h2></div>
-          <div id="rTopBuyers"></div>
-        </div>
-        <div class="panel"><div class="ph"><h2>Profit per Produk</h2></div><div id="rProducts"></div></div>
-      </div>
+  /* 5. Transaksi: strip warna status di sisi kiri baris + badge beremoji */
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bactive) td:first-child  { border-left-color: var(--green); }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bsoon) td:first-child    { border-left-color: var(--yellow); }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bexpired) td:first-child { border-left-color: color-mix(in srgb, var(--muted) 55%, var(--p3)); }
 
-      <div class="panel"><div class="ph"><h2>Profit 7 Hari Terakhir</h2></div><div class="chart" id="chart"><canvas id="myChart"></canvas></div></div>
+  .tablewrap .lx-tx-table .badge.bactive,
+  .tablewrap .lx-tx-table .badge.bsoon,
+  .tablewrap .lx-tx-table .badge.bexpired {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border: 1.5px solid var(--p3);
+    font-weight: 800;
+  }
+  .tablewrap .lx-tx-table .badge.bactive::before,
+  .tablewrap .lx-tx-table .badge.bsoon::before,
+  .tablewrap .lx-tx-table .badge.bexpired::before {
+    width: auto;
+    height: auto;
+    margin: 0;
+    border-radius: 0;
+    background: none;
+    font-size: 12px;
+    vertical-align: baseline;
+  }
+  .tablewrap .lx-tx-table .badge.bactive  { color: var(--pd, var(--ink)); background: var(--p2); }
+  .tablewrap .lx-tx-table .badge.bactive::before  { content: "🌷"; }
+  .tablewrap .lx-tx-table .badge.bsoon    { color: var(--ink); background: color-mix(in srgb, var(--yellow) 16%, var(--panel)); border: 1.5px dashed var(--yellow); }
+  .tablewrap .lx-tx-table .badge.bsoon::before    { content: "⏰"; }
+  .tablewrap .lx-tx-table .badge.bexpired { color: var(--muted); background: color-mix(in srgb, var(--muted) 10%, var(--panel)); border-color: color-mix(in srgb, var(--muted) 30%, var(--p3)); }
+  .tablewrap .lx-tx-table .badge.bexpired::before { content: "💤"; }
 
-      <div class="panel trend-panel">
-        <div class="trend-head">
-          <div><h2>Analitik Tren 3 Bulan <svg class="ic ic-sm" aria-hidden="true"><use href="#i-chart"/></svg></h2><div class="trend-caption">Perbandingan omzet dan profit berdasarkan bulan yang dipilih</div></div>
-          <span class="insight-badge">3 BULAN</span>
-        </div>
-        <div class="trend-chart" id="trendChartWrap"><canvas id="trendChart"></canvas></div>
-        <div class="trend-summary">
-          <div class="trend-summary-item"><span>BULAN TERKUAT</span><strong id="trendBestMonth">-</strong></div>
-          <div class="trend-summary-item"><span>OMZET TERTINGGI</span><strong id="trendBestOmzet">Rp0</strong></div>
-          <div class="trend-summary-item"><span>PROFIT TERTINGGI</span><strong id="trendBestProfit">Rp0</strong></div>
-        </div>
-      </div>
-    </section>
+  /* 6. Harga: profit menonjol, modal diredupkan */
+  .tablewrap .lx-tx-table tbody td:nth-child(6) { color: var(--muted); font-size: 13px; }
+  .tablewrap .lx-tx-table tbody td:nth-child(5) { font-weight: 800; }
+  .tablewrap .lx-tx-table tbody td.green {
+    font-weight: 900;
+    color: var(--green);
+  }
+  .tablewrap .lx-tx-table tbody td.green::after {
+    content: " ✦";
+    font-size: 11px;
+    opacity: .75;
+  }
+}
 
-    <section id="pengaturan" class="page">
-      <div class="top"><div><h1>Pengaturan <svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg></h1><div class="muted">Atur tampilan dan preferensi LiXi Store.</div></div></div>
-      <div class="panel">
-        <div class="settings-grid">
-                    <div class="settings-box" style="grid-column:1/-1">
-            <h3><svg class="ic ic-sm" aria-hidden="true"><use href="#i-target"/></svg> Target Omzet</h3><p>Target omzet yang digunakan pada progress dashboard.</p>
-            <div class="settings-row"><strong id="settingsTarget">Rp0</strong><button class="btn light" onclick="editTarget(); renderSettings()">Edit Target</button></div>
-          </div>
-          <div class="settings-box" style="grid-column:1/-1">
-            <h3><svg class="ic ic-sm" aria-hidden="true"><use href="#i-box"/></svg> Backup Data</h3>
-            <p>Unduh seluruh transaksi, produk, dan profil pelanggan ke satu file JSON. Disarankan seminggu sekali.</p>
-            <div class="settings-row"><span id="backupStatus" class="customer-meta">Memeriksa…</span><button type="button" id="btnBackup" class="btn">Backup Sekarang</button></div>
-            <p class="backup-warn">File ini berisi nomor WhatsApp pelanggan. Simpan di tempat aman dan jangan dibagikan.</p>
-          </div>
-          <div class="settings-box" style="grid-column:1/-1"><h3><svg class="ic" aria-hidden="true"><use href="#i-door"/></svg> Akun</h3><p>Keluar dari akun di perangkat ini.</p><div class="settings-row"><span class="customer-meta">Sampai jumpa lagi~</span><button class="btn light" onclick="doLogout()">Keluar</button></div></div>
-        </div>
-      </div>
-    </section>
-  </main>
-</div>
+@media (prefers-reduced-motion: reduce) {
+  .tablewrap .customer-table tbody td,
+  .tablewrap .lx-tx-table tbody td { transition: none; }
+  .tablewrap .customer-table tbody td::before,
+  .tablewrap .lx-tx-table tbody td::before { animation: none !important; }
+}
 
-<div class="modal lx-dialog" id="modal"><div class="box"><div class="ph"><h2 id="modalTitle">Tambah Transaksi</h2><button class="btn light" onclick="closeModal()">✕</button></div>
-<form id="txForm"><div class="formgrid">
-  <div style="grid-column: span 2; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:5px;"><b>Data Pelanggan</b></div>
-  <div>
-    <label>Nama Pelanggan (Bisa pilih dari daftar lama)</label>
-    <input id="fCustName" list="fCustNameList" placeholder="Ketik atau pilih nama" required autocomplete="off">
-    <datalist id="fCustNameList"></datalist>
-  </div>
-  <div><label>No. WhatsApp (Akan terisi otomatis jika pelanggan lama)</label><input id="fCustWA" type="tel" inputmode="numeric" placeholder="Contoh: 081234... atau 6281234..." required autocomplete="off" aria-describedby="waHint"><small id="waHint" class="customer-meta">Nomor panjang tidak dipotong. Format 08, 62, dan +62 akan dikenali sebagai nomor yang sama.</small></div>
 
-  <div style="grid-column: span 2; border-bottom:1px solid var(--line); padding-bottom:10px; margin-bottom:5px; margin-top:10px"><b>Data Pesanan</b></div>
-  <div>
-    <label>Kategori Produk</label>
-    <div class="inline-product-row">
-      <input id="fProductName" list="fProductNameList" placeholder="🔍 Cari produk" autocomplete="off"><datalist id="fProductNameList"></datalist>
-      <button type="button" class="btn light" onclick="toggleQuickProduct()" style="white-space:nowrap;padding:10px 9px;font-size:12px">＋ Produk Baru</button>
-    </div>
-  </div>
-  <div><label>Pilihan Paket & Durasi</label><select id="fProduct"></select></div>
-  <div style="display:none"><input id="fPackage"></div>
-  <div id="quickProductBox" style="display:none;grid-column:span 2;padding:14px;border:1px dashed var(--p);border-radius:14px;background:var(--p2)">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">
-      <b>✨ Detail Produk Baru</b>
-      <button type="button" class="btn light" onclick="toggleQuickProduct(false)" style="padding:5px 9px;font-size:12px">Tutup</button>
-    </div>
-    <small class="customer-meta">Produk baru akan disimpan otomatis bersama transaksi ini. Tidak perlu membuka menu Produk.</small>
-    <div class="formgrid" style="margin-top:10px">
-      <div><label>Nama produk</label><input id="qProductName" placeholder="Contoh: Netflix"></div>
-      <div><label>Nama paket</label><input id="qProductPackage" placeholder="Contoh: 1 Bulan"></div>
-      <div><label>Durasi (hari)</label><input id="qProductDuration" type="number" min="1" placeholder="30"></div>
-      <div><label>Modal</label><input id="qProductCost" type="number" min="0" placeholder="Contoh: 25000"></div>
-      <div><label>Harga jual</label><input id="qProductPrice" type="number" min="0" placeholder="Contoh: 35000"></div>
-    </div>
-  </div>
-  <div><label>Tanggal transaksi</label><input id="fDate" type="date" required></div>
-  <div><label>Tanggal mulai</label><input id="fStart" type="date" required></div>
-  <div><label>Durasi (hari)</label><input id="fDuration" type="number" min="1"></div>
-  <div><label>Tanggal expired</label><input id="fExpire" type="date"></div>
-  <div><label>Harga jual</label><input id="fPrice" type="number" min="0"></div>
-  <div><label>Modal</label><input id="fCost" type="number" min="0"></div>
-</div><div id="formError" class="error"></div><div class="actions"><button type="button" class="btn light" onclick="closeModal()">Batal</button><button class="btn">Simpan</button></div></form>
+/* ==========================================================================
+   TAHAP 2 — pelengkap tablecute.js (pil profit, tier, tombol ikon, sisa hari)
+   ========================================================================== */
 
-<form id="prodForm" style="display:none"><div class="formgrid"><div><label>Nama produk</label><input id="pName" required></div><div><label>Paket</label><input id="pPackage" required></div><div><label>Durasi (hari)</label><input id="pDuration" type="number" min="1" required></div><div><label>Modal</label><input id="pCost" type="number" min="0" required></div><div><label>Harga jual</label><input id="pPrice" type="number" min="0" required></div></div><div class="actions"><button type="button" class="btn light" onclick="closeModal()">Batal</button><button class="btn">Simpan</button></div></form>
-</div></div><div class="toast" id="toast"></div>
+/* Profit: pil hijau lembut (✦ pindah ke dalam pil) */
+.tablewrap .lx-tx-table tbody td.green.lx-has-pill::after { content: none; }
+.lx-profit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border: 1.5px solid color-mix(in srgb, var(--green) 35%, var(--p3));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 14%, var(--panel));
+  color: var(--green);
+  font-weight: 900;
+}
+.lx-profit.lx-neg {
+  border-color: color-mix(in srgb, var(--red) 35%, var(--p3));
+  background: color-mix(in srgb, var(--red) 10%, var(--panel));
+  color: color-mix(in srgb, var(--red) 72%, black);
+}
 
-</body></html>
+/* Sisa hari di bawah tanggal expired */
+.lx-exp { display: inline-block; }
+.lx-left { display: block; margin-top: 3px; font-size: 11px; font-weight: 700; color: var(--muted); }
+.lx-left.is-soon { color: color-mix(in srgb, var(--yellow) 70%, var(--ink)); }
+.lx-left.is-late { color: color-mix(in srgb, var(--red) 72%, black); }
+
+/* Lencana tier pelanggan (menggantikan mahkota bawaan di tabel ini) */
+.customer-table .customer-name > span[title="Langganan (VIP)"] { display: none; }
+.lx-tier {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 2px 9px;
+  border: 1.5px solid var(--p3);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.lx-tier-1 { background: var(--p2); color: var(--muted); }
+.lx-tier-2 { background: var(--p3); color: var(--pd, var(--p)); }
+.lx-tier-3 {
+  border-color: var(--yellow);
+  background: linear-gradient(135deg, var(--p3), color-mix(in srgb, var(--yellow) 28%, var(--p2)));
+  color: var(--ink);
+}
+
+/* Tombol aksi: ikon bulat di desktop, ikon + label di HP */
+.btn.light.lx-ibtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn.light.lx-ibtn-del { color: color-mix(in srgb, var(--red) 72%, black); }
+
+@media (min-width: 900px) {
+  .btn.light.lx-ibtn {
+    width: 34px;
+    height: 34px;
+    margin: 3px 5px 3px 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+  .lx-ibtn .lx-ilabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .lx-ibtn-del { opacity: .5; transition: opacity .18s ease; }
+  tr:hover .lx-ibtn-del,
+  .lx-ibtn-del:focus-visible { opacity: 1; }
+}
+@media (hover: none) {
+  .lx-ibtn-del { opacity: 1 !important; }
+}
+
+
+/* ==========================================================================
+   TAHAP 2b — ikon khas LiXi menggantikan emoji (dipasang oleh tablecute.js)
+   ========================================================================== */
+
+/* Avatar hewan: elemen .lx-av dari JS menggantikan emoji ::before dari Tahap 1 */
+.lx-av { display: none; }
+.lx-av .ic { width: 27px; height: 27px; display: block; }
+@media (min-width: 900px) {
+  .tablewrap .customer-table tbody td.lx-has-av:not([colspan]):first-child::before,
+  .tablewrap .lx-tx-table tbody td.lx-has-av:not([colspan]):nth-child(2)::before { content: none; display: none; }
+  .lx-av {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 1.5px solid var(--p3);
+    border-radius: 50%;
+    background: var(--panel);
+    box-shadow: 0 2px 0 var(--p3);
+  }
+  @media (hover: hover) {
+    .tablewrap tbody tr:hover .lx-av { animation: lx-av-wiggle .5s ease; }
+  }
+
+  /* Ikon chat LiXi di depan nomor WhatsApp (menggantikan 💬) */
+  .tablewrap .customer-table tbody td:nth-child(2):not([colspan])::before {
+    content: "";
+    display: inline-block;
+    width: 17px;
+    height: 17px;
+    margin-right: 6px;
+    vertical-align: -4px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%239a7384' stroke-width='1.3' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M5 7a4 4 0 0 1 4-4h14a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-8l-6 5v-5H9a4 4 0 0 1-4-4Z' fill='%23c9efe6'/%3E%3Cg stroke='none'%3E%3Ccircle cx='12' cy='10.5' r='1.5' fill='%236b4a5a'/%3E%3Ccircle cx='20' cy='10.5' r='1.5' fill='%236b4a5a'/%3E%3Cellipse cx='9.3' cy='13.5' rx='2' ry='1.2' fill='%23ff9fbd' opacity='.6'/%3E%3Cellipse cx='22.7' cy='13.5' rx='2' ry='1.2' fill='%23ff9fbd' opacity='.6'/%3E%3C/g%3E%3Cpath d='M14.6 12.7q1.4 1.7 2.8 0' fill='none'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  }
+}
+
+/* Ukuran ikon di dalam komponen */
+.lx-ico { display: inline-grid; place-items: center; line-height: 0; }
+.lx-ico .ic { width: 22px; height: 22px; display: block; }
+.lx-profit { gap: 4px; }
+.lx-profit .ic { width: 17px; height: 17px; margin: -2px 0; }
+.lx-tier { gap: 2px; }
+.lx-tier .ic { width: 16px; height: 16px; margin: -2px 0; }
+
+/* Badge status transaksi: ikon SVG menggantikan emoji ::before dari Tahap 1 */
+@media (min-width: 900px) {
+  .tablewrap .lx-tx-table .badge.lx-has-ic::before { content: none; display: none; }
+  .tablewrap .lx-tx-table .badge.lx-has-ic { padding: 3px 11px 3px 6px; }
+  .tablewrap .lx-tx-table .badge .ic { width: 20px; height: 20px; margin: -3px 0; }
+}
+@media (max-width: 899px) {
+  .tablewrap .badge .ic { width: 18px; height: 18px; margin: -3px 0; }
+  .lx-ibtn .lx-ico .ic { width: 20px; height: 20px; }
+}
+
+/* ==========================================================================
+   TAHAP 3 — tabel Produk & Expired + kartu HP/tablet untuk 4 tabel
+   (dipasang oleh tablecute3.js; ikon baru di sprite #lxTableSprite3)
+   Desktop (>=900px): baris kartu mungil, sama seperti Pelanggan & Transaksi.
+   HP & tablet (<900px): tiap baris jadi kartu. HP 1 kolom, tablet 2 kolom.
+   ========================================================================== */
+
+/* ---- komponen (semua ukuran layar) ---- */
+.lx-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 11px 3px 6px;
+  border: 1.5px solid var(--p3); border-radius: 999px;
+  background: var(--p2); color: var(--pd, var(--ink));
+  font-weight: 800; white-space: nowrap;
+}
+.lx-chip .ic { width: 20px; height: 20px; margin: -3px 0; }
+.lx-chip-dur {
+  border-color: color-mix(in srgb, var(--yellow) 35%, var(--p3));
+  background: color-mix(in srgb, var(--yellow) 12%, var(--panel));
+  color: var(--ink);
+}
+.lx-money { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; white-space: nowrap; }
+.lx-money .ic { width: 19px; height: 19px; margin: -3px 0; }
+.lx-money-cost { color: var(--muted); font-weight: 700; }
+.lx-sub { display: block; margin-top: 5px; }
+.lx-profit-sm { padding: 2px 9px; font-size: 11.5px; white-space: nowrap; }
+
+.lx-av.lx-av-prod { border-radius: 12px; background: var(--p2); }
+.lx-product-table .lx-has-av > b,
+.lx-expired-table .lx-has-av > b { display: block; overflow-wrap: anywhere; white-space: normal; }
+
+.lx-rowact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.lx-wa-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--green) 40%, var(--p3)); border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 16%, var(--panel));
+  color: color-mix(in srgb, var(--green) 70%, black);
+  font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap;
+}
+.lx-wa-pill::before { display: none; }
+.lx-rowact .btn.light {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin: 0 !important; padding: 5px 12px !important;
+  border-radius: 999px; font-size: 12px !important; white-space: nowrap;
+}
+
+.lx-count {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 11px 3px 6px;
+  border: 1.5px solid color-mix(in srgb, var(--green) 32%, var(--p3)); border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 12%, var(--panel));
+  color: color-mix(in srgb, var(--green) 70%, black);
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+.lx-count .ic { width: 19px; height: 19px; margin: -3px 0; }
+.lx-count.is-soon { border: 1.5px dashed var(--yellow); background: color-mix(in srgb, var(--yellow) 16%, var(--panel)); color: var(--ink); }
+.lx-count.is-late {
+  border-color: color-mix(in srgb, var(--red) 30%, var(--p3));
+  background: color-mix(in srgb, var(--muted) 10%, var(--panel));
+  color: color-mix(in srgb, var(--red) 72%, black);
+}
+.lx-meter { display: block; width: 100%; max-width: 190px; height: 7px; margin-top: 7px; border-radius: 99px; background: var(--p3); overflow: hidden; }
+.lx-meter i { display: block; height: 100%; border-radius: 99px; background: var(--green); }
+.lx-meter.is-soon i { background: var(--yellow); }
+.lx-meter.is-late i { background: var(--red); }
+
+.tablewrap .lx-expired-table .badge .ic { width: 20px; height: 20px; margin: -3px 0; }
+.tablewrap .lx-expired-table .badge.lx-has-ic { padding: 3px 11px 3px 6px; }
+.tablewrap table .badge.lx-has-ic::before { content: none; display: none; }
+
+/* ---- desktop: Produk & Expired jadi baris kartu mungil ---- */
+@media (min-width: 900px) {
+  .tablewrap :is(.lx-product-table, .lx-expired-table) { border-collapse: separate; border-spacing: 0 9px; }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody tr:nth-child(n),
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody tr:nth-child(n):hover { background: transparent; }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td:not([colspan]) {
+    position: relative;
+    padding: 13px 12px;
+    border-top: 1.5px solid var(--p3);
+    border-bottom: 1.5px solid var(--p3);
+    background: color-mix(in srgb, var(--p2) 55%, var(--panel));
+    box-shadow: 0 3px 0 var(--p3);
+    transition: transform .18s var(--bounce, ease), background-color .18s ease;
+  }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td:not([colspan]):first-child {
+    min-width: 215px; padding-left: 58px;
+    border-left: 5px solid var(--p3); border-radius: 18px 0 0 18px;
+  }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td:not([colspan]):last-child {
+    border-right: 1.5px solid var(--p3); border-radius: 0 18px 18px 0;
+  }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td[colspan] { border: 0; background: none; }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) thead th {
+    padding: 10px 12px; border-bottom: 0;
+    background: var(--p3); color: var(--pd, var(--p));
+    font-size: 12px; font-weight: 800;
+  }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) thead th:first-child { border-radius: 999px 0 0 999px; padding-left: 18px; }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) thead th:last-child { border-radius: 0 999px 999px 0; }
+  @media (hover: hover) {
+    .tablewrap :is(.lx-product-table, .lx-expired-table) tbody tr:hover td:not([colspan]) {
+      background: var(--p2); transform: translateY(-2px);
+    }
+  }
+  /* strip warna status di sisi kiri baris Expired */
+  .tablewrap .lx-expired-table tbody tr:has(.badge.bactive) td:first-child  { border-left-color: var(--green); }
+  .tablewrap .lx-expired-table tbody tr:has(.badge.bsoon) td:first-child    { border-left-color: var(--yellow); }
+  .tablewrap .lx-expired-table tbody tr:has(.badge.bexpired) td:first-child { border-left-color: color-mix(in srgb, var(--muted) 55%, var(--p3)); }
+  .tablewrap .lx-product-table tbody td:nth-child(5) { font-weight: 800; }
+  /* tombol Perpanjang / Ingatkan di baris Expired tetap berlabel (aksi utama) */
+  .tablewrap .lx-expired-table tbody td:first-child b { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td { transition: none; }
+}
+
+/* ==========================================================================
+   HP & TABLET (<900px): kartu
+   ========================================================================== */
+@media (max-width: 899px) {
+  .tablewrap:has(> table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table)) { overflow: visible; }
+
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) { display: block; width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  }
+
+  /* kartu */
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr {
+    position: relative; display: grid; align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px;
+    margin: 0; padding: 14px 14px 14px 13px;
+    border: 2px solid var(--p3); border-left: 7px solid var(--p3); border-radius: 22px;
+    background: linear-gradient(150deg, var(--panel) 55%, var(--p2));
+    box-shadow: 0 4px 0 -1px var(--p3);
+  }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr:has(td[colspan]) {
+    grid-column: 1 / -1; display: block; padding: 0; border: 0; background: none; box-shadow: none;
+  }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bactive),
+.tablewrap .lx-expired-table tbody tr:has(.badge.bactive) { border-left-color: var(--green); }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bsoon),
+.tablewrap .lx-expired-table tbody tr:has(.badge.bsoon) { border-left-color: var(--yellow); }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bexpired),
+.tablewrap .lx-expired-table tbody tr:has(.badge.bexpired) { border-left-color: color-mix(in srgb, var(--muted) 55%, var(--p3)); }
+
+  /* sel: label kecil di atas isi */
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td {
+    display: block; min-width: 0; padding: 0; border: 0; background: none;
+    box-shadow: none; transform: none; text-align: left; white-space: normal;
+    font-size: 13px; overflow-wrap: anywhere;
+  }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td::before {
+    display: block; content: attr(data-label); flex: none; max-width: none;
+    margin: 0 0 3px; font-size: 10.5px; font-weight: 800; color: var(--muted);
+  }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td[colspan] { text-align: center; }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td[colspan]::before { display: none; }
+
+  /* sel kepala (nama) & sel aksi: tanpa label */
+  .tablewrap .customer-table tbody tr td:first-child,
+.tablewrap .lx-tx-table tbody tr td:nth-child(2),
+.tablewrap .lx-product-table tbody tr td:first-child,
+.tablewrap .lx-expired-table tbody tr td:first-child,
+.tablewrap .customer-table tbody tr td:nth-child(6),
+.tablewrap .lx-tx-table tbody tr td:nth-child(10),
+.tablewrap .lx-product-table tbody tr td:nth-child(6) { grid-column: 1 / -1; }
+  .tablewrap .customer-table tbody tr td:first-child::before,
+.tablewrap .lx-tx-table tbody tr td:nth-child(2)::before,
+.tablewrap .lx-product-table tbody tr td:first-child::before,
+.tablewrap .lx-expired-table tbody tr td:first-child::before,
+.tablewrap .customer-table tbody tr td:nth-child(6)::before,
+.tablewrap .lx-tx-table tbody tr td:nth-child(10)::before,
+.tablewrap .lx-product-table tbody tr td:nth-child(6)::before,
+.tablewrap .lx-tx-table tbody tr td:nth-child(9)::before,
+.tablewrap .lx-expired-table tbody tr td:nth-child(7)::before { display: none; }
+  .tablewrap .customer-table tbody tr td:first-child,
+.tablewrap .lx-tx-table tbody tr td:nth-child(2),
+.tablewrap .lx-product-table tbody tr td:first-child,
+.tablewrap .lx-expired-table tbody tr td:first-child {
+    font-size: 14.5px; font-weight: 800; min-height: 42px;
+  }
+
+  /* petak info (tile) */
+  .tablewrap .customer-table tbody tr td:nth-child(n+2):nth-child(-n+5),
+.tablewrap .lx-tx-table tbody tr td:nth-child(n+3):nth-child(-n+8),
+.tablewrap .lx-product-table tbody tr td:nth-child(n+2):nth-child(-n+5),
+.tablewrap .lx-expired-table tbody tr td:nth-child(n+2):nth-child(-n+6) {
+    margin-top: 8px; padding: 8px 11px; border: 1.5px dashed var(--p3); border-radius: 14px;
+    background: color-mix(in srgb, var(--p2) 70%, var(--panel));
+  }
+  .tablewrap .lx-expired-table tbody tr td:nth-child(6) { grid-column: 1 / -1; }
+  .tablewrap .lx-meter { max-width: none; }
+  .tablewrap .lx-chip, .tablewrap .lx-money, .tablewrap .lx-profit-sm { white-space: normal; max-width: 100%; }
+
+  /* status: pojok kanan atas kartu */
+  .tablewrap .lx-tx-table tbody tr td:nth-child(9),
+.tablewrap .lx-expired-table tbody tr td:nth-child(7) {
+    position: absolute; top: 12px; right: 12px; z-index: 1; margin: 0; padding: 0;
+  }
+  .tablewrap .lx-expired-table tbody tr td:first-child b { display: flex; align-items: center; min-height: 42px; padding-right: 112px; }
+  .tablewrap .lx-product-table tbody tr td:first-child { display: flex; align-items: center; }
+
+  /* transaksi: tanggal jadi baris kecil di atas, sejajar dengan status */
+  .tablewrap .lx-tx-table tbody tr td:nth-child(1) {
+    display: flex; align-items: center; justify-content: flex-start; gap: 4px; grid-column: 1 / -1;
+    min-height: 28px; padding-right: 112px; margin-bottom: 6px;
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+  }
+  .tablewrap .lx-tx-table tbody tr td:nth-child(1)::before { display: inline; content: attr(data-label) " ·"; margin: 0; font-size: inherit; }
+
+  /* avatar di kartu */
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td.lx-has-av { position: relative; padding-left: 52px; }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td.lx-has-av > .lx-av {
+    position: absolute; left: 0; top: 0; display: grid; place-items: center;
+    width: 42px; height: 42px; transform: none;
+    border: 1.5px solid var(--p3); border-radius: 50%;
+    background: var(--panel); box-shadow: 0 2px 0 var(--p3);
+  }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td.lx-has-av > .lx-av.lx-av-prod { border-radius: 14px; background: var(--p2); }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) .lx-av .ic { width: 30px; height: 30px; }
+
+  /* tombol aksi: berlabel & mudah disentuh */
+  .tablewrap .customer-table tbody tr td:nth-child(6),
+.tablewrap .lx-tx-table tbody tr td:nth-child(10),
+.tablewrap .lx-product-table tbody tr td:nth-child(6) {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+  }
+  .tablewrap .lx-cust-actions { display: contents; }
+  .tablewrap .customer-table tbody tr td:nth-child(6) .btn,
+.tablewrap .lx-tx-table tbody tr td:nth-child(10) .btn,
+.tablewrap .lx-product-table tbody tr td:nth-child(6) .btn {
+    flex: 1 1 auto; justify-content: center; min-height: 40px;
+    margin: 0 !important; padding: 8px 10px !important; font-size: 12.5px !important; white-space: nowrap;
+  }
+  .tablewrap .lx-rowact { gap: 8px; margin: 9px 0 0 -52px; }
+  .tablewrap .lx-rowact > * { flex: 1 1 auto; justify-content: center; }
+  .tablewrap .lx-rowact > * { min-height: 40px; }
+  .tablewrap .lx-rowact .btn.light { padding: 6px 14px !important; }
+
+  /* transaksi: bar urut (kolom yang bisa diurutkan jadi chip, sebelumnya hilang di HP) */
+  .tablewrap table.lx-tx-table thead {
+    position: static; display: block; width: auto; height: auto; overflow: visible; clip: auto; margin-bottom: 10px;
+  }
+  .tablewrap table.lx-tx-table thead tr {
+    display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .tablewrap table.lx-tx-table thead tr::-webkit-scrollbar { display: none; }
+  .tablewrap table.lx-tx-table thead tr::before {
+    content: "Urutkan"; flex: none; margin-right: 2px; font-size: 11px; font-weight: 800; color: var(--muted);
+  }
+  .tablewrap table.lx-tx-table thead th { display: none; }
+  .tablewrap table.lx-tx-table thead th[data-sort] {
+    display: inline-flex; align-items: center; flex: none; min-height: 36px; padding: 0 14px;
+    border: 1.5px solid var(--p3); border-radius: 999px; background: var(--p2);
+    color: var(--pd, var(--p)); font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .tablewrap table.lx-tx-table thead th[data-sort][data-dir] { background: var(--p3); border-color: var(--p); }
+}
