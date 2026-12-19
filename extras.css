@@ -38,35 +38,6 @@
   font-size: 11px;
 }
 
-/* Avatar produk dekoratif tanpa menyentuh data atau renderer JavaScript */
-.lx-product-table tbody td:first-child {
-  position: relative;
-  min-width: 190px;
-  padding-left: 54px;
-}
-.lx-product-table tbody td:first-child::before {
-  content: "🛍️";
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  display: grid;
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  transform: translateY(-50%);
-  border: 1.5px solid var(--p3);
-  border-radius: 12px;
-  background: var(--p2);
-  box-shadow: 0 2px 0 var(--p3);
-  font-size: 17px;
-}
-.lx-product-table tbody td:first-child b {
-  display: inline-block;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  white-space: normal;
-}
-
 /* Dialog utama bergaya kawaii, tetapi tetap memakai warna tema aktif */
 .lx-dialog {
   background: rgba(0, 0, 0, .35);
@@ -198,17 +169,6 @@
    ========================================================================== */
 
 @media (max-width: 600px) {
-  .lx-product-table tbody td:first-child {
-    min-width: 155px;
-    padding-left: 47px;
-  }
-  .lx-product-table tbody td:first-child::before {
-    left: 8px;
-    width: 29px;
-    height: 29px;
-    border-radius: 10px;
-    font-size: 15px;
-  }
   .lx-dialog .box {
     border-radius: 24px 24px 0 0;
     box-shadow: 0 -4px 0 var(--p3), 0 -12px 34px color-mix(in srgb, var(--ink) 18%, transparent);
@@ -223,8 +183,7 @@
 
 /* ==========================================================================
    TAHAP 1 — TABEL PELANGGAN & TRANSAKSI (CSS saja)
-   Berlaku di layar >600px. Di HP tabel tetap tampil sebagai kartu bawaan
-   (kartu HP dipercantik di Tahap 3). Warna selalu dari variabel tema.
+   Berlaku di layar >=900px. Di bawah itu (HP & tablet) tabel tampil sebagai kartu (Tahap 3). Warna selalu dari variabel tema.
    ========================================================================== */
 
 @keyframes lx-av-wiggle {
@@ -233,7 +192,7 @@
   65% { transform: translateY(-50%) rotate(7deg); }
 }
 
-@media (min-width: 601px) {
+@media (min-width: 900px) {
 
   /* 1. Baris jadi kartu mungil */
   .tablewrap .customer-table,
@@ -474,7 +433,7 @@
 }
 .btn.light.lx-ibtn-del { color: color-mix(in srgb, var(--red) 72%, black); }
 
-@media (min-width: 601px) {
+@media (min-width: 900px) {
   .btn.light.lx-ibtn {
     width: 34px;
     height: 34px;
@@ -506,7 +465,7 @@
 /* Avatar hewan: elemen .lx-av dari JS menggantikan emoji ::before dari Tahap 1 */
 .lx-av { display: none; }
 .lx-av .ic { width: 27px; height: 27px; display: block; }
-@media (min-width: 601px) {
+@media (min-width: 900px) {
   .tablewrap .customer-table tbody td.lx-has-av:not([colspan]):first-child::before,
   .tablewrap .lx-tx-table tbody td.lx-has-av:not([colspan]):nth-child(2)::before { content: none; display: none; }
   .lx-av {
@@ -548,12 +507,276 @@
 .lx-tier .ic { width: 16px; height: 16px; margin: -2px 0; }
 
 /* Badge status transaksi: ikon SVG menggantikan emoji ::before dari Tahap 1 */
-@media (min-width: 601px) {
+@media (min-width: 900px) {
   .tablewrap .lx-tx-table .badge.lx-has-ic::before { content: none; display: none; }
   .tablewrap .lx-tx-table .badge.lx-has-ic { padding: 3px 11px 3px 6px; }
   .tablewrap .lx-tx-table .badge .ic { width: 20px; height: 20px; margin: -3px 0; }
 }
-@media (max-width: 600px) {
+@media (max-width: 899px) {
   .tablewrap .badge .ic { width: 18px; height: 18px; margin: -3px 0; }
   .lx-ibtn .lx-ico .ic { width: 20px; height: 20px; }
+}
+
+/* ==========================================================================
+   TAHAP 3 — tabel Produk & Expired + kartu HP/tablet untuk 4 tabel
+   (dipasang oleh tablecute3.js; ikon baru di sprite #lxTableSprite3)
+   Desktop (>=900px): baris kartu mungil, sama seperti Pelanggan & Transaksi.
+   HP & tablet (<900px): tiap baris jadi kartu. HP 1 kolom, tablet 2 kolom.
+   ========================================================================== */
+
+/* ---- komponen (semua ukuran layar) ---- */
+.lx-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 11px 3px 6px;
+  border: 1.5px solid var(--p3); border-radius: 999px;
+  background: var(--p2); color: var(--pd, var(--ink));
+  font-weight: 800; white-space: nowrap;
+}
+.lx-chip .ic { width: 20px; height: 20px; margin: -3px 0; }
+.lx-chip-dur {
+  border-color: color-mix(in srgb, var(--yellow) 35%, var(--p3));
+  background: color-mix(in srgb, var(--yellow) 12%, var(--panel));
+  color: var(--ink);
+}
+.lx-money { display: inline-flex; align-items: center; gap: 5px; font-weight: 800; white-space: nowrap; }
+.lx-money .ic { width: 19px; height: 19px; margin: -3px 0; }
+.lx-money-cost { color: var(--muted); font-weight: 700; }
+.lx-sub { display: block; margin-top: 5px; }
+.lx-profit-sm { padding: 2px 9px; font-size: 11.5px; white-space: nowrap; }
+
+.lx-av.lx-av-prod { border-radius: 12px; background: var(--p2); }
+.lx-product-table .lx-has-av > b,
+.lx-expired-table .lx-has-av > b { display: block; overflow-wrap: anywhere; white-space: normal; }
+
+.lx-rowact { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.lx-wa-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 12px;
+  border: 1.5px solid color-mix(in srgb, var(--green) 40%, var(--p3)); border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 16%, var(--panel));
+  color: color-mix(in srgb, var(--green) 70%, black);
+  font-size: 12px; font-weight: 800; text-decoration: none; white-space: nowrap;
+}
+.lx-wa-pill::before { display: none; }
+.lx-rowact .btn.light {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin: 0 !important; padding: 5px 12px !important;
+  border-radius: 999px; font-size: 12px !important; white-space: nowrap;
+}
+
+.lx-count {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 11px 3px 6px;
+  border: 1.5px solid color-mix(in srgb, var(--green) 32%, var(--p3)); border-radius: 999px;
+  background: color-mix(in srgb, var(--green) 12%, var(--panel));
+  color: color-mix(in srgb, var(--green) 70%, black);
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+.lx-count .ic { width: 19px; height: 19px; margin: -3px 0; }
+.lx-count.is-soon { border: 1.5px dashed var(--yellow); background: color-mix(in srgb, var(--yellow) 16%, var(--panel)); color: var(--ink); }
+.lx-count.is-late {
+  border-color: color-mix(in srgb, var(--red) 30%, var(--p3));
+  background: color-mix(in srgb, var(--muted) 10%, var(--panel));
+  color: color-mix(in srgb, var(--red) 72%, black);
+}
+.lx-meter { display: block; width: 100%; max-width: 190px; height: 7px; margin-top: 7px; border-radius: 99px; background: var(--p3); overflow: hidden; }
+.lx-meter i { display: block; height: 100%; border-radius: 99px; background: var(--green); }
+.lx-meter.is-soon i { background: var(--yellow); }
+.lx-meter.is-late i { background: var(--red); }
+
+.tablewrap .lx-expired-table .badge .ic { width: 20px; height: 20px; margin: -3px 0; }
+.tablewrap .lx-expired-table .badge.lx-has-ic { padding: 3px 11px 3px 6px; }
+.tablewrap table .badge.lx-has-ic::before { content: none; display: none; }
+
+/* ---- desktop: Produk & Expired jadi baris kartu mungil ---- */
+@media (min-width: 900px) {
+  .tablewrap :is(.lx-product-table, .lx-expired-table) { border-collapse: separate; border-spacing: 0 9px; }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody tr:nth-child(n),
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody tr:nth-child(n):hover { background: transparent; }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td:not([colspan]) {
+    position: relative;
+    padding: 13px 12px;
+    border-top: 1.5px solid var(--p3);
+    border-bottom: 1.5px solid var(--p3);
+    background: color-mix(in srgb, var(--p2) 55%, var(--panel));
+    box-shadow: 0 3px 0 var(--p3);
+    transition: transform .18s var(--bounce, ease), background-color .18s ease;
+  }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td:not([colspan]):first-child {
+    min-width: 215px; padding-left: 58px;
+    border-left: 5px solid var(--p3); border-radius: 18px 0 0 18px;
+  }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td:not([colspan]):last-child {
+    border-right: 1.5px solid var(--p3); border-radius: 0 18px 18px 0;
+  }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td[colspan] { border: 0; background: none; }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) thead th {
+    padding: 10px 12px; border-bottom: 0;
+    background: var(--p3); color: var(--pd, var(--p));
+    font-size: 12px; font-weight: 800;
+  }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) thead th:first-child { border-radius: 999px 0 0 999px; padding-left: 18px; }
+  .tablewrap :is(.lx-product-table, .lx-expired-table) thead th:last-child { border-radius: 0 999px 999px 0; }
+  @media (hover: hover) {
+    .tablewrap :is(.lx-product-table, .lx-expired-table) tbody tr:hover td:not([colspan]) {
+      background: var(--p2); transform: translateY(-2px);
+    }
+  }
+  /* strip warna status di sisi kiri baris Expired */
+  .tablewrap .lx-expired-table tbody tr:has(.badge.bactive) td:first-child  { border-left-color: var(--green); }
+  .tablewrap .lx-expired-table tbody tr:has(.badge.bsoon) td:first-child    { border-left-color: var(--yellow); }
+  .tablewrap .lx-expired-table tbody tr:has(.badge.bexpired) td:first-child { border-left-color: color-mix(in srgb, var(--muted) 55%, var(--p3)); }
+  .tablewrap .lx-product-table tbody td:nth-child(5) { font-weight: 800; }
+  /* tombol Perpanjang / Ingatkan di baris Expired tetap berlabel (aksi utama) */
+  .tablewrap .lx-expired-table tbody td:first-child b { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tablewrap :is(.lx-product-table, .lx-expired-table) tbody td { transition: none; }
+}
+
+/* ==========================================================================
+   HP & TABLET (<900px): kartu
+   ========================================================================== */
+@media (max-width: 899px) {
+  .tablewrap:has(> table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table)) { overflow: visible; }
+
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) { display: block; width: 100%; min-width: 0; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody {
+    display: grid; gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  }
+
+  /* kartu */
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr {
+    position: relative; display: grid; align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px;
+    margin: 0; padding: 14px 14px 14px 13px;
+    border: 2px solid var(--p3); border-left: 7px solid var(--p3); border-radius: 22px;
+    background: linear-gradient(150deg, var(--panel) 55%, var(--p2));
+    box-shadow: 0 4px 0 -1px var(--p3);
+  }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr:has(td[colspan]) {
+    grid-column: 1 / -1; display: block; padding: 0; border: 0; background: none; box-shadow: none;
+  }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bactive),
+.tablewrap .lx-expired-table tbody tr:has(.badge.bactive) { border-left-color: var(--green); }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bsoon),
+.tablewrap .lx-expired-table tbody tr:has(.badge.bsoon) { border-left-color: var(--yellow); }
+  .tablewrap .lx-tx-table tbody tr:has(.badge.bexpired),
+.tablewrap .lx-expired-table tbody tr:has(.badge.bexpired) { border-left-color: color-mix(in srgb, var(--muted) 55%, var(--p3)); }
+
+  /* sel: label kecil di atas isi */
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td {
+    display: block; min-width: 0; padding: 0; border: 0; background: none;
+    box-shadow: none; transform: none; text-align: left; white-space: normal;
+    font-size: 13px; overflow-wrap: anywhere;
+  }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td::before {
+    display: block; content: attr(data-label); flex: none; max-width: none;
+    margin: 0 0 3px; font-size: 10.5px; font-weight: 800; color: var(--muted);
+  }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td[colspan] { text-align: center; }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td[colspan]::before { display: none; }
+
+  /* sel kepala (nama) & sel aksi: tanpa label */
+  .tablewrap .customer-table tbody tr td:first-child,
+.tablewrap .lx-tx-table tbody tr td:nth-child(2),
+.tablewrap .lx-product-table tbody tr td:first-child,
+.tablewrap .lx-expired-table tbody tr td:first-child,
+.tablewrap .customer-table tbody tr td:nth-child(6),
+.tablewrap .lx-tx-table tbody tr td:nth-child(10),
+.tablewrap .lx-product-table tbody tr td:nth-child(6) { grid-column: 1 / -1; }
+  .tablewrap .customer-table tbody tr td:first-child::before,
+.tablewrap .lx-tx-table tbody tr td:nth-child(2)::before,
+.tablewrap .lx-product-table tbody tr td:first-child::before,
+.tablewrap .lx-expired-table tbody tr td:first-child::before,
+.tablewrap .customer-table tbody tr td:nth-child(6)::before,
+.tablewrap .lx-tx-table tbody tr td:nth-child(10)::before,
+.tablewrap .lx-product-table tbody tr td:nth-child(6)::before,
+.tablewrap .lx-tx-table tbody tr td:nth-child(9)::before,
+.tablewrap .lx-expired-table tbody tr td:nth-child(7)::before { display: none; }
+  .tablewrap .customer-table tbody tr td:first-child,
+.tablewrap .lx-tx-table tbody tr td:nth-child(2),
+.tablewrap .lx-product-table tbody tr td:first-child,
+.tablewrap .lx-expired-table tbody tr td:first-child {
+    font-size: 14.5px; font-weight: 800; min-height: 42px;
+  }
+
+  /* petak info (tile) */
+  .tablewrap .customer-table tbody tr td:nth-child(n+2):nth-child(-n+5),
+.tablewrap .lx-tx-table tbody tr td:nth-child(n+3):nth-child(-n+8),
+.tablewrap .lx-product-table tbody tr td:nth-child(n+2):nth-child(-n+5),
+.tablewrap .lx-expired-table tbody tr td:nth-child(n+2):nth-child(-n+6) {
+    margin-top: 8px; padding: 8px 11px; border: 1.5px dashed var(--p3); border-radius: 14px;
+    background: color-mix(in srgb, var(--p2) 70%, var(--panel));
+  }
+  .tablewrap .lx-expired-table tbody tr td:nth-child(6) { grid-column: 1 / -1; }
+  .tablewrap .lx-meter { max-width: none; }
+  .tablewrap .lx-chip, .tablewrap .lx-money, .tablewrap .lx-profit-sm { white-space: normal; max-width: 100%; }
+
+  /* status: pojok kanan atas kartu */
+  .tablewrap .lx-tx-table tbody tr td:nth-child(9),
+.tablewrap .lx-expired-table tbody tr td:nth-child(7) {
+    position: absolute; top: 12px; right: 12px; z-index: 1; margin: 0; padding: 0;
+  }
+  .tablewrap .lx-expired-table tbody tr td:first-child b { display: flex; align-items: center; min-height: 42px; padding-right: 112px; }
+  .tablewrap .lx-product-table tbody tr td:first-child { display: flex; align-items: center; }
+
+  /* transaksi: tanggal jadi baris kecil di atas, sejajar dengan status */
+  .tablewrap .lx-tx-table tbody tr td:nth-child(1) {
+    display: flex; align-items: center; justify-content: flex-start; gap: 4px; grid-column: 1 / -1;
+    min-height: 28px; padding-right: 112px; margin-bottom: 6px;
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+  }
+  .tablewrap .lx-tx-table tbody tr td:nth-child(1)::before { display: inline; content: attr(data-label) " ·"; margin: 0; font-size: inherit; }
+
+  /* avatar di kartu */
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td.lx-has-av { position: relative; padding-left: 52px; }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td.lx-has-av > .lx-av {
+    position: absolute; left: 0; top: 0; display: grid; place-items: center;
+    width: 42px; height: 42px; transform: none;
+    border: 1.5px solid var(--p3); border-radius: 50%;
+    background: var(--panel); box-shadow: 0 2px 0 var(--p3);
+  }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) tbody tr td.lx-has-av > .lx-av.lx-av-prod { border-radius: 14px; background: var(--p2); }
+  .tablewrap table:is(.customer-table,.lx-tx-table,.lx-product-table,.lx-expired-table) .lx-av .ic { width: 30px; height: 30px; }
+
+  /* tombol aksi: berlabel & mudah disentuh */
+  .tablewrap .customer-table tbody tr td:nth-child(6),
+.tablewrap .lx-tx-table tbody tr td:nth-child(10),
+.tablewrap .lx-product-table tbody tr td:nth-child(6) {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+  }
+  .tablewrap .lx-cust-actions { display: contents; }
+  .tablewrap .customer-table tbody tr td:nth-child(6) .btn,
+.tablewrap .lx-tx-table tbody tr td:nth-child(10) .btn,
+.tablewrap .lx-product-table tbody tr td:nth-child(6) .btn {
+    flex: 1 1 auto; justify-content: center; min-height: 40px;
+    margin: 0 !important; padding: 8px 10px !important; font-size: 12.5px !important; white-space: nowrap;
+  }
+  .tablewrap .lx-rowact { gap: 8px; margin: 9px 0 0 -52px; }
+  .tablewrap .lx-rowact > * { flex: 1 1 auto; justify-content: center; }
+  .tablewrap .lx-rowact > * { min-height: 40px; }
+  .tablewrap .lx-rowact .btn.light { padding: 6px 14px !important; }
+
+  /* transaksi: bar urut (kolom yang bisa diurutkan jadi chip, sebelumnya hilang di HP) */
+  .tablewrap table.lx-tx-table thead {
+    position: static; display: block; width: auto; height: auto; overflow: visible; clip: auto; margin-bottom: 10px;
+  }
+  .tablewrap table.lx-tx-table thead tr {
+    display: flex; align-items: center; gap: 6px; padding: 2px 2px 8px;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .tablewrap table.lx-tx-table thead tr::-webkit-scrollbar { display: none; }
+  .tablewrap table.lx-tx-table thead tr::before {
+    content: "Urutkan"; flex: none; margin-right: 2px; font-size: 11px; font-weight: 800; color: var(--muted);
+  }
+  .tablewrap table.lx-tx-table thead th { display: none; }
+  .tablewrap table.lx-tx-table thead th[data-sort] {
+    display: inline-flex; align-items: center; flex: none; min-height: 36px; padding: 0 14px;
+    border: 1.5px solid var(--p3); border-radius: 999px; background: var(--p2);
+    color: var(--pd, var(--p)); font-size: 12px; font-weight: 800; white-space: nowrap;
+  }
+  .tablewrap table.lx-tx-table thead th[data-sort][data-dir] { background: var(--p3); border-color: var(--p); }
 }
