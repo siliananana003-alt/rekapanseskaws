@@ -780,3 +780,107 @@
   }
   .tablewrap table.lx-tx-table thead th[data-sort][data-dir] { background: var(--p3); border-color: var(--p); }
 }
+
+/* ==========================================================================
+   TAHAP 4 — halaman Statistik (dipasang oleh statistik.js)
+   ========================================================================== */
+.st-page { --st-a: #9aa0d4; --st-b: #f1d24d; }
+.st-card { margin-top: 16px; }
+.st-title { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 18px; }
+.st-title .ic { width: 22px; height: 22px; }
+.st-h3 { font-size: 15px; margin: 0 0 12px; }
+.st-sub { margin-bottom: 10px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.st-note { color: var(--muted); font-size: 12px; font-weight: 600; }
+.st-lbl { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+.st-lbl .ic { width: 20px; height: 20px; }
+.st-hr { margin: 16px 0; border: 0; border-top: 2px dashed var(--p3); }
+
+.st-top, .st-charts { display: grid; gap: 16px; }
+.st-top { grid-template-columns: minmax(0, 1fr); }
+.st-charts { margin-top: 16px; grid-template-columns: minmax(0, 1fr); }
+.st-top .st-card, .st-charts .st-card { margin-top: 0; }
+
+.st-sumrow, .st-runrow { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.st-sumrow { margin-top: 12px; }
+.st-stats { display: grid; flex: 1; gap: 14px; min-width: 0; }
+.st-stat { padding-left: 12px; border-left: 4px solid var(--green); }
+.st-stat.is-yellow { border-left-color: var(--st-b); }
+.st-num { font-family: var(--fh); font-size: 30px; font-weight: 800; line-height: 1.15; }
+.st-num small { color: var(--muted); font-size: 13px; font-weight: 700; }
+.st-big { margin: 4px 0 2px; font-family: var(--fh); font-size: 26px; font-weight: 800; }
+
+.st-ring { position: relative; flex: none; width: 132px; height: 132px; }
+.st-ring-sm { width: 96px; height: 96px; }
+.st-ringsvg { display: block; width: 100%; height: 100%; }
+.st-rtrack { fill: none; stroke: var(--p3); stroke-width: 12; }
+.st-rfill { fill: none; stroke: var(--p); stroke-width: 12; stroke-linecap: round; }
+.st-ringtx { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.st-ringtx b { font-family: var(--fh); font-size: 28px; line-height: 1; }
+.st-ring-sm .st-ringtx b { font-size: 20px; }
+.st-ringtx span { margin-top: 3px; color: var(--muted); font-size: 12px; font-weight: 700; }
+
+.st-profits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.st-pf { display: grid; align-content: start; gap: 7px; min-width: 0; }
+.st-pf b { font-size: 13px; }
+.st-pf strong { font-size: 13px; overflow-wrap: anywhere; }
+.st-bar { display: block; height: 7px; overflow: hidden; border-radius: 99px; background: var(--p3); }
+.st-bar i { display: block; height: 100%; border-radius: 99px; background: var(--p); }
+.st-pf:nth-child(1) .st-bar i { background: var(--st-a); }
+.st-pf:nth-child(3) .st-bar i { background: var(--st-b); }
+
+.st-rrow { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 10px; margin-top: 10px; }
+.st-rrow label { font-weight: 800; }
+.st-range select {
+  width: 100%; padding: 11px 16px; border: 2px solid var(--p3); border-radius: 999px;
+  background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; box-shadow: 0 3px 0 -1px var(--p3);
+}
+.st-range .st-note { min-height: 16px; margin-top: 8px; }
+
+.st-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.st-svg text, .st-donut text { font-family: var(--fh, inherit); font-weight: 800; }
+.st-grid { stroke: var(--p3); stroke-width: 1.5; stroke-dasharray: 4 5; }
+.st-axis, .st-val { fill: var(--muted); font-size: 10px; }
+.st-mon { fill: var(--ink); font-size: 11px; }
+.st-b-a { fill: var(--st-a); }
+.st-b-b { fill: var(--st-b); }
+.st-pill { fill: var(--p3); }
+.st-pilltx { fill: var(--ink); font-size: 9.5px; }
+.st-line { fill: none; stroke: var(--st-a); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.st-area { fill: color-mix(in srgb, var(--st-a) 16%, transparent); stroke: none; }
+.st-dot { fill: var(--panel); stroke: var(--st-a); stroke-width: 3; }
+.st-dot.is-last { fill: var(--st-a); }
+
+.st-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 10px; font-size: 13px; font-weight: 700; }
+.st-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.st-legend i { width: 12px; height: 12px; border-radius: 50%; }
+.d-a { background: var(--st-a); }
+.d-b { background: var(--st-b); }
+.d-c { background: var(--p); }
+
+.st-donutrow { display: flex; align-items: center; gap: 20px; }
+.st-donut { flex: none; width: 128px; height: 128px; }
+.st-donutnum { fill: var(--ink); font-size: 20px; }
+.st-dlist { flex: 1; margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.st-dlist li { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+.st-dlist li i { width: 12px; height: 12px; border-radius: 50%; }
+.st-dlist li b { margin-left: auto; }
+
+.st-apps { display: grid; gap: 14px; }
+.st-app > div { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-size: 14px; }
+.st-app > div span { color: var(--muted); font-weight: 800; }
+.st-empty { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 28px 8px; color: var(--muted); font-weight: 700; }
+.st-empty .ic { width: 28px; height: 28px; }
+
+@media (min-width: 900px) {
+  .st-top { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
+  .st-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-charts .st-wide { grid-column: 1 / -1; }
+  .st-rrow { max-width: 520px; }
+}
+@media (max-width: 600px) {
+  .st-num { font-size: 26px; }
+  .st-ring { width: 112px; height: 112px; }
+  .st-ring-sm { width: 88px; height: 88px; }
+  .st-profits { gap: 8px; }
+  .st-pf strong, .st-pf b { font-size: 12px; }
+}
