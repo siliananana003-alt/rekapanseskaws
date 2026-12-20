@@ -153,26 +153,6 @@
     });
     return out + '</svg>';
   }
-  function line(rows, label) {
-    var W = 340, H = 176, base = 140, ph = 96, n = rows.length, g = '';
-    var vals = rows.map(function (r) { return r.profit; }), lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(1, Math.max.apply(null, vals));
-    var pts = rows.map(function (r, i) {
-      return { x: n === 1 ? W / 2 : 22 + (W - 44) * i / (n - 1), y: base - (r.profit - lo) / (hi - lo) * ph, v: r.profit, k: r.k };
-    });
-    var maxI = vals.indexOf(hi), out = svgOpen(W, H, label);
-    out += '<line class="st-grid" x1="6" x2="' + (W - 6) + '" y1="' + base + '" y2="' + base + '"/>';
-    if (n > 1) {
-      var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join('');
-      out += '<path class="st-area" d="' + d + 'L' + pts[n - 1].x.toFixed(1) + ' ' + base + 'L' + pts[0].x.toFixed(1) + ' ' + base + 'Z"/><path class="st-line" d="' + d + '"/>';
-    }
-    pts.forEach(function (p, i) {
-      var last = i === n - 1;
-      out += '<circle class="st-dot' + (last ? ' is-last' : '') + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="4.5"/>';
-      if (n <= 8 || last || i === maxI) out += '<text class="st-val" x="' + Math.max(18, Math.min(W - 18, p.x)).toFixed(1) + '" y="' + (p.y - 10).toFixed(1) + '" text-anchor="middle">' + compact(p.v) + '</text>';
-      out += '<text class="st-mon" x="' + p.x.toFixed(1) + '" y="' + (base + 18) + '" text-anchor="middle">' + mShort(p.k) + '</text>';
-    });
-    return out + '</svg>';
-  }
   function ring(pct, label) {
     var r = 48, c = 2 * Math.PI * r;
     return '<svg class="st-ringsvg" viewBox="0 0 120 120" role="img" aria-label="' + esc(label) + '"><title>' + esc(label) + '</title>' +
@@ -198,6 +178,7 @@
   function draw() {
     var top = byId('stTop'), ch = byId('stCharts'); if (!top || !ch) return;
     normalize();
+    if (typeof renderLixiInsight === 'function') { try { renderLixiInsight(); } catch (e) { /* abaikan */ } }
     var from = byId('stFrom'), to = byId('stTo');
     if (from) from.value = range.from; if (to) to.value = range.to;
 
@@ -235,19 +216,22 @@
 
     ch.innerHTML = '<div class="st-charts">' +
       panel('Modal vs penjualan', sub, hasData ? bars(rows, [{ key: 'cost', cls: 'st-b-a' }, { key: 'omzet', cls: 'st-b-b' }], { label: 'Grafik modal dan penjualan per bulan', pills: true, axis: compact }) + legend : empty()) +
-      panel('Untung per bulan', sub, hasData ? line(rows, 'Grafik untung per bulan') : empty()) +
       panel('Jumlah order per bulan', sub, hasData ? bars(rows, [{ key: 'count', cls: 'st-b-b' }], { label: 'Grafik jumlah order per bulan', values: true }) : empty()) +
       panel('Status order', 'Semua order yang tersimpan', total ?
         '<div class="st-donutrow">' + donut(parts, total, 'Status order') + '<ul class="st-dlist">' + parts.map(function (p) { return '<li><i style="background:' + p.col + '"></i>' + p.n + '<b>' + p.v + '</b></li>'; }).join('') + '</ul></div>' : empty()) +
       panel('Aplikasi terlaris', sub, apps.length ? '<div class="st-apps">' + apps.map(function (a) {
         return '<div class="st-app"><div><b>' + esc(a.n) + '</b><span>' + a.c + 'x</span></div><span class="st-bar"><i style="width:' + Math.max(4, Math.round(a.c / maxApp * 100)) + '%"></i></span></div>';
-      }).join('') + '</div>' : empty(), 'st-wide') +
+      }).join('') + '</div>' : empty()) +
       '</div>';
   }
 
   function render() {
     if (!byId('statistik')) return;
     draw();
+    setTimeout(function () {   // grafik tren (Chart.js) hanya mau digambar saat halamannya terlihat
+      var sec = byId('statistik');
+      if (sec && sec.classList.contains('show') && typeof renderTrendChart === 'function') { try { renderTrendChart(); } catch (e) { /* abaikan */ } }
+    }, 0);
     if (needsFetch()) fetchData().then(function () { if (byId('statistik') && byId('statistik').classList.contains('show')) draw(); });
   }
 
@@ -266,7 +250,7 @@
     sec.id = 'statistik'; sec.className = 'page st-page';
     var opts = '', k = curKey();
     for (var i = 0; i < 36; i++) { opts = '<option value="' + k + '">' + mLong(k) + '</option>' + opts; k = shift(k, -1); }
-    sec.innerHTML = '<div class="top"><div><h1>Statistik ' + ic('i-stat') + '</h1><div class="muted">Ringkasan order, untung, dan tren bulanan.</div></div></div>' +
+    sec.innerHTML = '<div class="top"><div><h1>Statistik ' + ic('i-stat') + '</h1><div class="muted">Tren lintas bulan, kondisi order, dan aplikasi terlaris. Rincian keuangan satu bulan ada di Laporan.</div></div></div>' +
       '<div id="stTop"></div>' +
       '<div class="panel st-card st-range"><h2 class="st-title">Rentang bulan</h2>' +
         '<div class="st-rrow"><label for="stFrom">Dari</label><select id="stFrom">' + opts + '</select></div>' +
@@ -274,6 +258,12 @@
         '<div class="st-note" id="stNote" aria-live="polite"></div></div>' +
       '<div id="stCharts"></div>';
     lap.parentNode.insertBefore(sec, lap.nextSibling);
+    // Tren 12 bulan dipindah dari Laporan ke Statistik (Laporan khusus rincian satu bulan)
+    var tp = document.querySelector('#laporan .trend-panel');
+    if (tp) sec.insertBefore(tp, sec.querySelector('.st-range'));
+    // Insight LiXi dipindah dari Dashboard ke Statistik (elemennya tetap diisi lewat id oleh app.js)
+    var ins = byId('lixiInsightPanel');
+    if (ins) sec.insertBefore(ins, byId('stCharts'));
     ['stFrom', 'stTo'].forEach(function (id) {
       byId(id).addEventListener('change', function () { range = { from: byId('stFrom').value, to: byId('stTo').value }; render(); });
     });
@@ -283,6 +273,24 @@
     b.innerHTML = ic('i-stat') + ' <span>Statistik</span>';
     b.onclick = function () { page('statistik'); };
     btnLap.parentNode.insertBefore(b, btnLap.nextSibling);
+  }
+
+  /* ---------- Laporan: khusus rincian keuangan satu bulan ---------- */
+  function tuneReport() {
+    var top = document.querySelector('#laporan .top');
+    if (!top) return;
+    var h = top.querySelector('h1');
+    if (h && h.firstChild && h.firstChild.nodeType === 3) h.firstChild.nodeValue = 'Laporan Bulanan ';
+    var m = top.querySelector('.muted');
+    if (m) m.textContent = 'Rincian keuangan ' + mLong(monthKeyFromInput()) + '. Untuk tren antar bulan, buka Statistik.';
+    if (!top.querySelector('.lx-rep-actions')) {
+      var exp = top.querySelector('button'), box = document.createElement('div');
+      box.className = 'lx-rep-actions';
+      var go = document.createElement('button');
+      go.type = 'button'; go.className = 'btn light'; go.innerHTML = ic('i-stat') + ' Lihat tren';
+      go.onclick = function () { page('statistik'); };
+      if (exp) { exp.parentNode.insertBefore(box, exp); box.appendChild(go); box.appendChild(exp); }
+    }
   }
 
   function wrap(name, fn) {
@@ -296,6 +304,11 @@
   wrap('renderPageContent', function (orig, self, args, id) {
     if (id === 'statistik') { render(); return; }
     return orig.apply(self, args);
+  });
+  wrap('renderReport', function (orig, self, args) {
+    var r = orig.apply(self, args);
+    try { tuneReport(); } catch (e) { console.warn('Judul Laporan gagal disesuaikan:', e); }
+    return r;
   });
   // data transaksi berubah: ringkasan harus diambil ulang
   wrap('loadCustomerProfiles', function (orig, self, args) {
