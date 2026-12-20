@@ -90,9 +90,9 @@
     if (typeof db === 'undefined' || !db || pending) return false;
     return !(cache && cache.from <= range.from && Date.now() - cache.at < TTL);
   }
-  async function fetchData() {
+  async function fetchData(fromArg) {
     pending = true;
-    var from = range.from, summary = {}, products = [];
+    var from = fromArg || range.from, summary = {}, products = [];
     try {
       (await fetchAll('lixi_monthly_summary', 'month,tx_count,omzet,cost', ['month'])).forEach(function (r) {
         summary[r.month] = { omzet: num(r.omzet), cost: num(r.cost), count: num(r.tx_count) };
@@ -303,6 +303,16 @@
     Promise.resolve(r).then(function () { cache = null; var s = byId('statistik'); if (s && s.classList.contains('show')) render(); });
     return r;
   });
+
+  // dipakai Dashboard (dashboard2.js): angka bulanan yang sudah digabung dengan ringkasan
+  window.lxStat = {
+    months: merged,
+    ensure: function (from) {
+      if (typeof db === 'undefined' || !db || pending) return Promise.resolve(false);
+      if (cache && cache.from <= from && Date.now() - cache.at < TTL) return Promise.resolve(false);
+      return fetchData(from).then(function () { return true; });
+    }
+  };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build, { once: true });
   else build();
