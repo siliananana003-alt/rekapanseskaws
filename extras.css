@@ -961,3 +961,28 @@
   .dx-mascot { width: 92px; height: 92px; }
   .dx-big { font-size: 28px; }
 }
+
+/* ==========================================================================
+   TAHAP 5b — Dashboard dirapikan: angka bulanan yang dobel disembunyikan
+   (ada di kartu baru Dashboard dan di halaman Statistik/Laporan). Elemennya tetap ada & tetap diisi app.js.
+   Untuk mengembalikan salah satunya, hapus aturan yang bersangkutan di bawah ini.
+   ========================================================================== */
+#dashboard .kawaii-card:has(#dOmzet),
+#dashboard .kawaii-card:has(#dProfit),
+#dashboard .kawaii-card:has(#dCount),
+#dashboard .omzet-visual { display: none; }
+#dashboard .dash-grid-kawaii { grid-template-columns: minmax(0, 1fr); }
+#statistik #lixiInsightPanel { margin-top: 16px; }
+@media (max-width: 899px) {
+  #dashboard .cards .kawaii-card:has(#dRepeatCust) { grid-column: 1 / -1; }
+}
+
+/* ==========================================================================
+   TAHAP 6 — Laporan = rincian satu bulan; Statistik = tren & kondisi order
+   ========================================================================== */
+.lx-rep-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.lx-rep-actions .ic { width: 20px; height: 20px; }
+#statistik .trend-panel { margin-top: 16px; }
+@media (max-width: 600px) {
+  #laporan .top { flex-wrap: wrap; gap: 10px; }
+}
